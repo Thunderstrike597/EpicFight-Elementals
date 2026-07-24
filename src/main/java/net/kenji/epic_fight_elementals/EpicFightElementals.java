@@ -3,6 +3,7 @@ package net.kenji.epic_fight_elementals;
 import com.mojang.logging.LogUtils;
 import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
+import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.item.ModItems;
 import net.kenji.epic_fight_elementals.tab.ModTab;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,7 @@ public class EpicFightElementals {
 
         ModItems.register(modEventBus);
         ModTab.register(modEventBus);
+        ElementalSpellRegistry.register(modEventBus);
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
         // Register ourselves for server and other game events we are interested in

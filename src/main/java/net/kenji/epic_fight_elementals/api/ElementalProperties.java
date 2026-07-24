@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 @SuppressWarnings("unchecked")
     public class ElementalProperties {
     public final RegistryObject<AbstractSpell> weaponSpell;
+
     public final String elementalName;
     public final int spellLevel;
     public final double castCooldownS;
