@@ -1,0 +1,41 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "loader": "forge:obj",
+    "model": "efe:models/item/obj/fire_katana.obj",
+    "flip_v": true,
+    "display": {
+      "thirdperson_righthand": {
+        "translation": [11.45, -8, 8],
+        "rotation": [91.5, 0, 0],
+        "scale": [1.45, 1, 1]
+      },
+      "firstperson_righthand": {
+        "translation": [13, -6, 0],
+        "rotation": [85, 0, 0],
+        "scale": [0.65, 0.65, 0.7]
+      }
+    }
+  },
+  "perspectives": {
+    "ground": {
+      "parent": "item/generated",
+      "textures": {
+        "layer0": "woh:item/weapon/shotogatana"
+      }
+    },
+    "gui": {
+      "parent": "item/generated",
+      "textures": {
+        "layer0": "woh:item/weapon/shotogatana"
+      },
+      "gui_light": "front"
+    },
+    "fixed": {
+      "parent": "item/generated",
+      "textures": {
+        "layer0": "woh:item/weapon/shotogatana"
+      }
+    }
+  }
+}

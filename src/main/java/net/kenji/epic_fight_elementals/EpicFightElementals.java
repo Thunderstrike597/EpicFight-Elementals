@@ -1,0 +1,74 @@
+package net.kenji.epic_fight_elementals;
+
+import com.mojang.logging.LogUtils;
+import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
+import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
+import net.kenji.epic_fight_elementals.item.ModItems;
+import net.kenji.epic_fight_elementals.tab.ModTab;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
+import yesman.epicfight.api.forgeevent.WeaponCapabilityPresetRegistryEvent;
+
+// The value here should match an entry in the META-INF/mods.toml file
+@Mod(EpicFightElementals.MODID)
+public class EpicFightElementals {
+
+    // Define mod id in a common place for everything to reference
+    public static final String MODID = "efe";
+    // Directly reference a slf4j logger
+    private static final Logger LOGGER = LogUtils.getLogger();
+    // Create a Deferred Register to hold Blocks which will all be registered under the "efe" namespace
+
+    public EpicFightElementals() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+
+        ModItems.register(modEventBus);
+        ModTab.register(modEventBus);
+        // Register the commonSetup method for modloading
+        modEventBus.addListener(this::commonSetup);
+        // Register ourselves for server and other game events we are interested in
+        MinecraftForge.EVENT_BUS.register(this);
+
+        modEventBus.addListener(EpicFightElementalsSkills::buildSkillEvent);
+        modEventBus.addListener(EpicFightElementals::RegisterWeaponType);
+
+
+    }
+    public static void RegisterWeaponType(WeaponCapabilityPresetRegistryEvent event) {
+        event.getTypeEntry().put(new ResourceLocation(MODID, "fire_tachi"), EFEWeaponCapabilityPresets.FIRE_TACHI);
+    }
+    private void commonSetup(final FMLCommonSetupEvent event) {
+
+    }
+
+
+
+    // You can use SubscribeEvent and let the Event Bus discover methods to call
+    @SubscribeEvent
+    public void onServerStarting(ServerStartingEvent event) {
+        // Do something when the server starts
+        LOGGER.info("HELLO from server starting");
+    }
+
+    // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
+    @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static class ClientModEvents {
+
+        @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event) {
+            // Some client setup code
+            LOGGER.info("HELLO FROM CLIENT SETUP");
+            LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+        }
+    }
+}
