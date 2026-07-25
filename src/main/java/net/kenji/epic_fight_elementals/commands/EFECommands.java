@@ -12,7 +12,7 @@ public class EFECommands {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(
                 Commands.literal(EpicFightElementals.MODID)
-                        .requires(source -> source.hasPermission(2)) // optional
+                        .requires(source -> source.hasPermission(4)) // optional
                         .then(ImbueSpellCommand.register(event.getDispatcher()))
         );
     }

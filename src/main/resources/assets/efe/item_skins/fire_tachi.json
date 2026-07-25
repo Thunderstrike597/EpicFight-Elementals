@@ -5,7 +5,7 @@
     "end_pos": [0.0, 0.3, -1.4],
     "lifetime": 24,
     "interpolations": 5,
-    "texture_path": "efe:textures/trail/fire_long.png",
+    "texture_path": "efn:textures/trail/broad_blade.png",
     "particle_type": "efn:bloom_trail"
   },
   "appeared_in_afterimage":false

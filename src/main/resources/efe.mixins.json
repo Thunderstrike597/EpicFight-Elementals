@@ -3,10 +3,11 @@
   "minVersion": "0.8",
   "package": "net.kenji.epic_fight_elementals.mixins",
   "compatibilityLevel": "JAVA_8",
-  "refmap": "epic_fight_elementals.refmap.json",
+  "refmap": "efe.refmap.json",
   "mixins": [
   ],
   "client": [
+    "MixinTrailInfo"
   ],
   "injectors": {
     "defaultRequire": 1

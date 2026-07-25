@@ -1,26 +1,22 @@
 package net.kenji.epic_fight_elementals.item.custom;
 
-import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.magic.SpellSelectionManager;
-import io.redspace.ironsspellbooks.api.spells.CastSource;
 import net.kenji.epic_fight_elementals.api.ElementalProperties;
-import net.kenji.epic_fight_elementals.api.SpellAttackType;
+import net.kenji.epic_fight_elementals.api.ElementalSpellHolder;
+import net.kenji.epic_fight_elementals.api.enums.SpellAttackType;
 import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
 import net.kenji.epic_fight_elementals.capabilities.ElementalCapabilityProvider;
 import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
+import net.kenji.epic_fight_elementals.network.ClientSyncElementalPacket;
+import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import org.jline.utils.Log;
 import yesman.epicfight.api.animation.AnimationPlayer;
 import yesman.epicfight.api.animation.types.AttackAnimation;
 import yesman.epicfight.api.animation.types.DynamicAnimation;
@@ -33,85 +29,94 @@ import java.util.*;
 
 
 public class AbstractElementalWeapon extends WeaponItem {
-    public Map<ItemStack, Integer> cooldownMap = new HashMap<>();
-    private final Set<AttackAnimation> attackAnimationCache = new HashSet<>();
+    protected final Set<AttackAnimation> attackAnimationCache = new HashSet<>();
+    protected boolean wasSelected = false;
 
-    public ElementalProperties getElementalProperties(ItemStack stack, SpellAttackType type){
-        Optional<AbstractElementalSpell> elemental = getImbuedElemental(stack, type);
+    public ElementalProperties getElementalProperties(ItemStack stack, SpellAttackType type) {
+        Optional<? extends AbstractElementalSpell> elemental = getImbuedElemental(stack, type);
 
         return elemental.map(spell -> spell.elementalProperties).orElse(null);
     }
 
-    public Optional<AbstractElementalSpell> getImbuedElemental(ItemStack stack, SpellAttackType type){
+    public Optional<? extends AbstractElementalSpell> getImbuedElemental(ItemStack stack, SpellAttackType type) {
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
-        if(elemental != null){
-            return type == SpellAttackType.MELEE ? elemental.getImbuedElemental() : elemental.getImbuedRangedElemental();
+        if (elemental != null) {
+            return type == SpellAttackType.MELEE ? elemental.getElementalHolder().getStrikeSpell() :  elemental.getElementalHolder().getRangedSpell();
         }
         return Optional.empty();
     }
 
-    public void imbueElementOnItem(ItemStack stack, AbstractElementalSpell elementalId){
-        if(stack.getItem() != this){
-            Log.info("Item Not AbstractElementalWeapon!");
+    public void imbueElementOnItem(ItemStack stack, ServerPlayer serverPlayer, AbstractElementalSpell elementalId, boolean force) {
+        if (stack.getItem() != this)
             return;
-        }
+
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
-        if(elemental != null){
-           elemental.setImbuedElemental(elementalId);
-            Log.info("Imbued Spell!");
-        }else {
-            Log.info("Elemental Null!!");
+        if (elemental != null) {
+            elemental.setImbuedElemental(serverPlayer, elementalId, force);
         }
     }
+
+    public void updateElemental(ServerPlayer serverPlayer, ElementalSpellHolder holder){
+        EFEPacketHandler.sendToPlayer(new ClientSyncElementalPacket(holder), serverPlayer);
+    }
+
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
         return new ElementalCapabilityProvider();
     }
 
-    public void imbueElementOnItem(ItemStack stack, String elementalId){
-        if(stack.getItem() != this)return;
+    public void imbueElementOnItem(ServerPlayer serverPlayer, ItemStack stack, String elementalId, boolean force) {
+        if (stack.getItem() != this) return;
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
-        if(elemental != null){
-            elemental.setImbuedElemental(elementalId);
+        if (elemental != null) {
+            elemental.setImbuedElemental(serverPlayer, elementalId, force);
         }
     }
 
-
-    public int getFullCooldown(ElementalProperties elementalProperties){
-        if(elementalProperties == null)return 0;
-       return (int)elementalProperties.castCooldownS * 20;
-    }
 
     public AbstractElementalWeapon(Tier tier, Properties builder) {
         super(tier, 2, 0, builder);
     }
 
-    public int getSpellCooldown(ItemStack itemStack){
-        return cooldownMap.getOrDefault(itemStack, 0);
-    }
-    public void setSpellCooldown(ItemStack stack, int value){
-        cooldownMap.put(stack, value);
-    }
 
-    public void tickCastCooldown(Player player, SpellAttackType type){
-        if(getElementalProperties(player.getMainHandItem(), type) == null)return;
+    public void tick(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if(!(stack.getItem() == this))return;
-        int currentCooldown = cooldownMap.getOrDefault(stack, 0);
+        if (stack.getItem() != this) return;
+        Optional<? extends AbstractElementalSpell> spell = getImbuedElemental(player.getMainHandItem(), SpellAttackType.MELEE);
+        Optional<? extends AbstractElementalSpell> rangedSpell = getImbuedElemental(player.getMainHandItem(), SpellAttackType.RANGED);
 
-        if(currentCooldown > 0){
-            currentCooldown--;
-            cooldownMap.put(stack, currentCooldown);
+        spell.ifPresent(abstractElementalSpell -> abstractElementalSpell.tick(player, stack));
+        rangedSpell.ifPresent(abstractElementalSpell -> abstractElementalSpell.tick(player, stack));
+        this.tickAttackAnimation(player);
+
+    }
+
+    @Override
+    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
+        super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
+        if(!(pEntity instanceof ServerPlayer serverPlayer)) return;
+        if(!wasSelected && pIsSelected){
+            onWeaponChanged(serverPlayer, pStack);
+            wasSelected = true;
+        }else if(!pIsSelected){
+            wasSelected = false;
         }
+    }
+
+    public void onWeaponChanged(ServerPlayer serverPlayer, ItemStack stack){
+        if(stack.getItem() != this) return;
+        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(stack);
+        if(elementalCapability == null)return;
+        ElementalSpellHolder holder = elementalCapability.getElementalHolder();
+        updateElemental(serverPlayer, holder);
     }
 
 
     public void castAttackSpellInstantly(ServerPlayer player, SpellAttackType type){
-        var elemental = getElementalProperties(player.getMainHandItem(), type);
-        if(elemental == null){
-            Log.info("Elemental Null!");
+        var elemental = getImbuedElemental(player.getMainHandItem(), type);
+        if(elemental.isEmpty())
             return;
-        }
+
         if(getImbuedElemental(player.getMainHandItem(), type).isPresent()){
             if(getImbuedElemental(player.getMainHandItem(), type).get() instanceof RangedElementalSpell rangedSpell){
                 if(!rangedSpell.isAiming)
@@ -119,16 +124,10 @@ public class AbstractElementalWeapon extends WeaponItem {
             }
         }
 
-        if(getSpellCooldown(player.getMainHandItem()) > 0) return;
-        var spell = elemental.weaponSpell;
-        int spellLevel = elemental.spellLevel;
-        var magicData = MagicData.getPlayerMagicData(player);
-        magicData.initiateCast(spell.get(), spellLevel, 0, CastSource.SWORD, SpellSelectionManager.MAINHAND);
-        Log.info("Logging Cast! | Spell: " + spell.get().getSpellId());
-        if(getFullCooldown(elemental) > 0){
-            setSpellCooldown(player.getMainHandItem(), getFullCooldown(elemental));
-        }
+        if(elemental.get().getSpellCooldown(player.getMainHandItem()) > 0) return;
+        elemental.get().castSpell(player, player.getMainHandItem());
     }
+
 
     public void tickAttackAnimation(ServerPlayer player) {
         PlayerPatch<?> patch = EpicFightCapabilities.getPlayerPatch(player);

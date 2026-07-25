@@ -5,6 +5,7 @@ import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
 import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.item.ModItems;
+import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
 import net.kenji.epic_fight_elementals.tab.ModTab;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -50,7 +51,7 @@ public class EpicFightElementals {
         event.getTypeEntry().put(new ResourceLocation(MODID, "fire_tachi"), EFEWeaponCapabilityPresets.FIRE_TACHI);
     }
     private void commonSetup(final FMLCommonSetupEvent event) {
-
+        event.enqueueWork(EFEPacketHandler::register);
     }
 
 

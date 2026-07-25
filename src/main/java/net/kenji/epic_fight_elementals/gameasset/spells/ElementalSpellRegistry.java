@@ -2,8 +2,8 @@ package net.kenji.epic_fight_elementals.gameasset.spells;
 
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import net.kenji.epic_fight_elementals.EpicFightElementals;
+import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.api.ElementalProperties;
-import net.kenji.epic_fight_elementals.api.SpellAttackType;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
@@ -24,9 +24,11 @@ public class ElementalSpellRegistry {
     private static final DeferredRegister<AbstractElementalSpell> SPELLS;
     public static final Supplier<IForgeRegistry<AbstractElementalSpell>> REGISTRY;
 
+    public static final RegistryObject<AbstractElementalSpell> FIRE_SLASH;
+    public static final RegistryObject<AbstractElementalSpell> ELECTRIC_SLASH;
 
-    public static final RegistryObject<AbstractElementalSpell> FIRE_ELEMENTAL;
-    public static final RegistryObject<AbstractElementalSpell> FIRE_ELEMENTAL_RANGED;
+    public static final RegistryObject<AbstractElementalSpell> FIRE_BOLT;
+    public static final RegistryObject<AbstractElementalSpell> LIGHTNING_BOLT;
 
 
 
@@ -39,12 +41,19 @@ public class ElementalSpellRegistry {
         SPELLS = DeferredRegister.create(SPELL_REGISTRY_KEY, EpicFightElementals.MODID);
         REGISTRY = SPELLS.makeRegistry(() -> (new RegistryBuilder()).hasTags().disableSaving().disableOverrides());
 
-        FIRE_ELEMENTAL = registerSpell(new MeleeElementalSpell(ElementalProperties.of(
-                "fire_elemental", SpellRegistry.FLAMING_STRIKE_SPELL
+        FIRE_SLASH = registerSpell(new MeleeElementalSpell(ElementalProperties.of(
+                "fire_slash", SpellRegistry.FLAMING_STRIKE_SPELL, ElementTypes.FIRE
         ).build()));
-        FIRE_ELEMENTAL_RANGED = registerSpell(new RangedElementalSpell(ElementalProperties.of(
-                "fire_elemental_ranged", SpellRegistry.FIREBOLT_SPELL
+        FIRE_BOLT = registerSpell(new RangedElementalSpell(ElementalProperties.of(
+                "fire_bolt", SpellRegistry.FIREBOLT_SPELL, ElementTypes.FIRE
         ).build()));
+        ELECTRIC_SLASH = registerSpell(new MeleeElementalSpell(ElementalProperties.of(
+                "lightning_slash", SpellRegistry.SHOCKWAVE_SPELL, ElementTypes.LIGHTNING
+        ).build()));
+        LIGHTNING_BOLT = registerSpell(new RangedElementalSpell(ElementalProperties.of(
+                "lightning_bolt", SpellRegistry.LIGHTNING_LANCE_SPELL, ElementTypes.LIGHTNING
+        ).build()));
+
     }
     public static void register(IEventBus modEventBus) {
         SPELLS.register(modEventBus);

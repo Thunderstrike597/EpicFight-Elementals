@@ -1,85 +1,71 @@
 package net.kenji.epic_fight_elementals.capabilities;
 
+import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
+import net.kenji.epic_fight_elementals.api.ElementalSpellHolder;
+import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
 import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
+import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class ElementalCapability implements IElementalCapability {
 
-    @Nullable
-    private AbstractElementalSpell imbuedElemental;
-    @Nullable
-    private AbstractElementalSpell imbuedRangedElemental;
+    private ElementalSpellHolder holder = new ElementalSpellHolder();
 
     @Override
-    public Optional<AbstractElementalSpell> getImbuedElemental() {
-        return Optional.ofNullable(imbuedElemental);
+    public ElementalSpellHolder getElementalHolder() {
+        return holder;
     }
 
     @Override
-    public Optional<AbstractElementalSpell> getImbuedRangedElemental() {
-        return Optional.ofNullable(imbuedRangedElemental);
-    }
+    public SpellSetResult setImbuedElemental(ServerPlayer serverPlayer,  @Nullable AbstractElementalSpell elemental, boolean force) {
+        ItemStack stack = serverPlayer.getMainHandItem();
+        SpellSetResult result = holder.setImbuedElemental(elemental, force);
 
-    @Override
-    public void setImbuedElemental(@Nullable AbstractElementalSpell elemental) {
-        if(elemental != null) {
-            if(elemental instanceof MeleeElementalSpell){
-                imbuedElemental = elemental;
-            }else if(elemental instanceof RangedElementalSpell){
-                imbuedRangedElemental = elemental;
-            }
+        if(stack.getItem() instanceof AbstractElementalWeapon weapon){
+            weapon.updateElemental(serverPlayer, holder);
         }
+        return result;
     }
 
     @Override
-    public void setImbuedElemental(@Nullable String spellId) {
+    public SpellSetResult setImbuedElemental(ServerPlayer serverPlayer, @Nullable String spellId, boolean force) {
+        ItemStack stack = serverPlayer.getMainHandItem();
+        SpellSetResult result = holder.setImbuedElemental(spellId, force);
 
-        AtomicReference<AbstractElementalSpell> spell = new AtomicReference<>();
-        ElementalSpellRegistry.REGISTRY.get().getValues().forEach(s ->{
-            if(s.getElementalName().equals(spellId)){
-                spell.set(s);
-            }
-        });
-        if(spell.get() != null) {
-            if(spell.get() instanceof MeleeElementalSpell){
-                imbuedElemental = spell.get();
-            }else if(spell.get() instanceof RangedElementalSpell){
-                imbuedRangedElemental = spell.get();
-            }
+        if(stack.getItem() instanceof AbstractElementalWeapon weapon){
+            weapon.updateElemental(serverPlayer, holder);
         }
-    }
+        return result;    }
 
     @Override
-    public boolean hasImbuedSpell() {
-        return imbuedElemental != null;
-    }
-
-    @Override
-    public void clearImbuedSpell() {
-        this.imbuedElemental = null;
+    public void setHolder(ElementalSpellHolder holder) {
+        this.holder = holder;
     }
 
     @Override
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
-        if (imbuedElemental != null) {
-            ResourceLocation key = ElementalSpellRegistry.REGISTRY.get().getKey(imbuedElemental);
+        if(holder.elementType != null){
+            tag.putString("ElementType", holder.elementType.toString());
+        }
+        if (holder.getStrikeSpell().isPresent()) {
+            ResourceLocation key = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getStrikeSpell().get());
 
             if (key != null) {
                 tag.putString("ImbuedElemental", key.toString());
             }
 
         }
-        if(imbuedRangedElemental != null){
-            ResourceLocation keyRanged = ElementalSpellRegistry.REGISTRY.get().getKey(imbuedRangedElemental);
+        if(holder.getRangedSpell().isPresent()){
+            ResourceLocation keyRanged = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getRangedSpell().get());
 
             if(keyRanged != null){
                 tag.putString("ImbuedElementalRanged", keyRanged.toString());
@@ -90,18 +76,36 @@ public class ElementalCapability implements IElementalCapability {
 
     @Override
     public void deserializeNBT(CompoundTag tag) {
+        if (tag.contains("ElementType")) {
+            String element = tag.getString("ElementType");
+            if(!element.isEmpty()) {
+                try {
+                    this.holder.elementType = ElementTypes.valueOf(element);
+                } catch (IllegalArgumentException e) {
+                    this.holder.elementType = null;
+                }
+            }
+        }
         if (tag.contains("ImbuedElemental")) {
             ResourceLocation key = ResourceLocation.tryParse(tag.getString("ImbuedElemental"));
-            ResourceLocation keyRanged = ResourceLocation.tryParse(tag.getString("ImbuedElementalRanged"));
 
-            this.imbuedElemental = key != null
+
+           AbstractElementalSpell abstractElementalSpell = key != null
                     ? ElementalSpellRegistry.REGISTRY.get().getValue(key)
                     : null;
-            this.imbuedRangedElemental = key != null
+            if(abstractElementalSpell instanceof MeleeElementalSpell meleeElementalSpell)
+                this.holder.setStrikeSpell(meleeElementalSpell);
+
+        } else {
+            this.holder.setStrikeSpell(null);
+        }
+        if(tag.contains("ImbuedElementalRanged")){
+            ResourceLocation keyRanged = ResourceLocation.tryParse(tag.getString("ImbuedElementalRanged"));
+            AbstractElementalSpell abstractRangedElementalSpell = keyRanged != null
                     ? ElementalSpellRegistry.REGISTRY.get().getValue(keyRanged)
                     : null;
-        } else {
-            this.imbuedElemental = null;
+            if(abstractRangedElementalSpell instanceof RangedElementalSpell meleeElementalSpell)
+                this.holder.setRangedSpell(meleeElementalSpell);
         }
     }
 }
