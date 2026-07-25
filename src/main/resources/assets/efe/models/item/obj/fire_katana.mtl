@@ -3,20 +3,20 @@
 
 newmtl Blade
 Ns 625.537231
-Ka 0.231818 0.231818 0.231818
+Ka 0.100000 0.100000 0.100000
 Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.000000
 d 1.000000
 illum 3
-map_Kd efe:item/material/1P_MW_Katana_D
+map_Kd efe:item/material/elemental_tachi
 
 newmtl Preview_Katana_D
 Ns 4.999998
-Ka 1.000000 1.000000 1.000000
+Ka 0.100000 0.100000 0.100000
 Ks 1.000000 1.000000 1.000000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 3
-map_Kd efe:item/material/1P_MW_Katana_D
+map_Kd efe:item/material/elemental_tachi

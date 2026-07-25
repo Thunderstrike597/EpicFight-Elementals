@@ -1,4 +1,7 @@
 {
+  "renderer": "efe:sheathed_render",
+  "sheathed_render": "efe:fire_tachi",
+
   "trail": {
     "color": [150, 150, 150],
     "begin_pos": [0.0, 0.0, -0.2],

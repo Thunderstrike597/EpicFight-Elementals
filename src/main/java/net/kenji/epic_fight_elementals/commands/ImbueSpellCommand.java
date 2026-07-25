@@ -42,23 +42,27 @@ public class ImbueSpellCommand {
                                             });
                                             return builder.buildFuture();
                                         })
-                                        .then(Commands.argument("forceImbue", BoolArgumentType.bool())
-                                                .executes(ctx -> {
-                                                    String id = StringArgumentType.getString(ctx, "spellId");
-                                                    Entity entityArgument = EntityArgument.getEntity(ctx, "entity");
-                                                    boolean forceImbue = BoolArgumentType.getBool(ctx, "forceImbue");
-                                                    AtomicReference<AbstractElementalSpell> spell = new AtomicReference<>();
-                                                    ElementalSpellRegistry.REGISTRY.get().getValues().forEach((e) -> {
-                                                        if (e.getElementalName().equals(id)) {
-                                                            spell.set(e);
-                                                        }
-                                                    });
+                                        .then(Commands.argument("forceImbue", BoolArgumentType.bool()).suggests((ctx, builder) -> {
+                                                            builder.suggest("false");
+                                                            builder.suggest("true");
+                                                            return builder.buildFuture();
+                                                        })
+                                                        .executes(ctx -> {
+                                                            String id = StringArgumentType.getString(ctx, "spellId");
+                                                            Entity entityArgument = EntityArgument.getEntity(ctx, "entity");
+                                                            boolean forceImbue = BoolArgumentType.getBool(ctx, "forceImbue");
+                                                            AtomicReference<AbstractElementalSpell> spell = new AtomicReference<>();
+                                                            ElementalSpellRegistry.REGISTRY.get().getValues().forEach((e) -> {
+                                                                if (e.getElementalName().equals(id)) {
+                                                                    spell.set(e);
+                                                                }
+                                                            });
 
-                                                    if (spell.get() != null) {
-                                                        return execute(ctx, spell.get(), entityArgument, forceImbue);
-                                                    }
-                                                    return 0;
-                                                })
+                                                            if (spell.get() != null) {
+                                                                return execute(ctx, spell.get(), entityArgument, forceImbue);
+                                                            }
+                                                            return 0;
+                                                        })
                                         )
                         )
                 );

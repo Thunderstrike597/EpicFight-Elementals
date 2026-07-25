@@ -8,6 +8,7 @@ import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jline.utils.Log;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -65,7 +66,10 @@ public abstract class AbstractElementalSpell {
         if(elementalProperties.castDuration > 0){
             startCast(stack);
         }
+
     }
+
+
 
     public void startCast(ItemStack stack) {
         castDurationMap.put(stack, (int) (elementalProperties.castDuration * 20));
