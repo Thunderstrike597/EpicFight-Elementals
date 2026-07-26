@@ -1,9 +1,6 @@
-package net.kenji.epic_fight_elementals.item;
+package net.kenji.epic_fight_elementals.registry;
 
-import com.hm.efn.skill.weapon_innate.BloodlustInnate;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import net.kenji.epic_fight_elementals.EpicFightElementals;
-import net.kenji.epic_fight_elementals.api.ElementalProperties;
 import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;

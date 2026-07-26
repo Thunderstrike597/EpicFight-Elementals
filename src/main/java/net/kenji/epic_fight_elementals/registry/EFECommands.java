@@ -1,6 +1,7 @@
-package net.kenji.epic_fight_elementals.commands;
+package net.kenji.epic_fight_elementals.registry;
 
 import net.kenji.epic_fight_elementals.EpicFightElementals;
+import net.kenji.epic_fight_elementals.commands.ImbueSpellCommand;
 import net.minecraft.commands.Commands;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

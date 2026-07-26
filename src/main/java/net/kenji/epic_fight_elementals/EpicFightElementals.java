@@ -1,13 +1,18 @@
 package net.kenji.epic_fight_elementals;
 
 import com.mojang.logging.LogUtils;
+import net.kenji.epic_fight_elementals.blocks.ModBlocks;
+import net.kenji.epic_fight_elementals.blocks.entity.ModBlockEntities;
+import net.kenji.epic_fight_elementals.client.screen.ElementFusionScreen;
 import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
 import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
-import net.kenji.epic_fight_elementals.item.ModItems;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
+import net.kenji.epic_fight_elementals.registry.ModItems;
+import net.kenji.epic_fight_elementals.registry.ModMenuTypes;
+import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.kenji.epic_fight_elementals.tab.ModTab;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -37,6 +42,15 @@ public class EpicFightElementals {
 
         ModItems.register(modEventBus);
         ModTab.register(modEventBus);
+
+        ModBlocks.register(modEventBus);
+
+        ModBlockEntities.register(modEventBus);
+
+        ModMenuTypes.register(modEventBus);
+
+        ModRecipes.register(modEventBus);
+
         ElementalSpellRegistry.register(modEventBus);
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
@@ -72,9 +86,8 @@ public class EpicFightElementals {
 
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
-            // Some client setup code
-            LOGGER.info("HELLO FROM CLIENT SETUP");
-            LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+            MenuScreens.register(ModMenuTypes.ELEMENT_FUSION_MENU.get(), ElementFusionScreen::new);
+
         }
     }
 }
