@@ -2,6 +2,7 @@ package net.kenji.epic_fight_elementals.blocks.custom;
 
 
 import net.kenji.epic_fight_elementals.blocks.entity.ElementFusionBlockEntity;
+import net.kenji.epic_fight_elementals.blocks.entity.FusionPedestalBlockEntity;
 import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,11 +81,10 @@ public class ElementFusionBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, @NotNull BlockState blockState, @NotNull BlockEntityType<T> blockEntityType) {
-        if(level.isClientSide()) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (type != ModBlockEntities.FUSION_PEDESTAL.get()) {
             return null;
         }
-        return createTickerHelper(blockEntityType, ModBlockEntities.ELEMENT_FUSION_STATION.get(),
-                ((level1, blockPos, blockState1, blockEntity) -> blockEntity.tick(level1, blockPos, blockState1)));
+        return (BlockEntityTicker<T>) FusionPedestalBlockEntity.TICKER;
     }
 }

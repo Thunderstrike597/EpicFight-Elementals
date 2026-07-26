@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -36,7 +37,13 @@ import java.util.Arrays;
 public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
 
     public static final int RING_SIZE = 8;
+    private int particleAnimTick;
+    private boolean wasCraftingLastTick;
 
+    /** How far out (in blocks) the spiral starts. Matches your cardinal ring distance - tweak freely. */
+    private static final double MAX_PARTICLE_RADIUS = 3.0;
+    /** How many full loops the particle trail makes by the time it reaches the center. */
+    private static final double SPIRAL_ROTATIONS = 3.0;
     /**
      * Precomputed offsets for the 8 ring positions, north = index 0, going
      * clockwise (N, NE, E, SE, S, SW, W, NW) to match the concept art's
@@ -161,13 +168,62 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FusionPedestalBlockEntity be) {
-        if (level.isClientSide || !be.crafting || be.activeRecipe == null) {
+        if (!be.crafting || be.activeRecipe == null) {
+            return;
+        }
+        if (level.isClientSide) {
             return;
         }
         be.progress++;
+        be.serverTick(level);
         if (be.progress >= be.activeRecipe.getProcessingTicks()) {
             be.completeFusion();
+            be.particleAnimTick = 0;
         }
+    }
+
+    private void serverTick(Level level) {
+        if (!crafting || activeRecipe == null) {
+            particleAnimTick = 0;
+            wasCraftingLastTick = false;
+            return;
+        }
+
+        if (!wasCraftingLastTick) {
+            particleAnimTick = 0; // fresh craft just started (or we just loaded in mid-craft)
+        }
+        wasCraftingLastTick = true;
+        if(level instanceof ServerLevel serverLevel)
+            spawnSpiralParticle(serverLevel, particleAnimTick, activeRecipe.getProcessingTicks(), activeRecipe);
+        particleAnimTick++;
+    }
+
+    private void spawnSpiralParticle(ServerLevel serverLevel, int tickIndex, int totalTicks, FusionRecipe activeRecipe) {
+        if (serverLevel == null || totalTicks <= 0) {
+            return;
+        }
+        Log.info("Ticking Particles");
+        AbstractElementalSpell spell = activeRecipe.getResultSpell();
+
+        if(spell == null) return;
+        // Per-tick angular step scales inversely with the recipe's tick count -
+        // a fast recipe advances further around the circle each tick (feels
+        // "quicker"), a slow recipe advances less per tick (feels "gradual") -
+        // but both complete exactly SPIRAL_ROTATIONS full loops by the end.
+        double angleStepDeg = (360.0 * SPIRAL_ROTATIONS) / totalTicks;
+        double angleRad = Math.toRadians(tickIndex * angleStepDeg); // 0 = north, grows clockwise
+
+        // Radius shrinks linearly from MAX_PARTICLE_RADIUS at tick 0 to 0 at the final tick.
+        double radius = MAX_PARTICLE_RADIUS * Math.max(0.0, 1.0 - (double) tickIndex / totalTicks);
+
+        double centerX = worldPosition.getX() + 0.5;
+        double centerY = worldPosition.getY() + 1.2; // float above the held item - tweak height to taste
+        double centerZ = worldPosition.getZ() + 0.5;
+
+        double x = centerX + radius * Math.sin(angleRad);
+        double z = centerZ - radius * Math.cos(angleRad);
+
+        serverLevel.sendParticles(spell.elementalProperties.elementTypes.getParticleType(), x, centerY, z, 1, 0.0, 0.0, 0.0, 0);
     }
 
     private void completeFusion() {

@@ -2,6 +2,7 @@ package net.kenji.epic_fight_elementals.recipes.pedestal;
 
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.registry.ModItems;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
@@ -97,7 +98,7 @@ public class FusionRecipe implements Recipe<PedestalContainer> {
 
     @Override
     public ItemStack getResultItem(RegistryAccess registryAccess) {
-        return ItemStack.EMPTY;
+        return ModItems.FIRE_TACHI.get().getDefaultInstance();
     }
     public AbstractElementalSpell getResultSpell(){
         return this.output;
