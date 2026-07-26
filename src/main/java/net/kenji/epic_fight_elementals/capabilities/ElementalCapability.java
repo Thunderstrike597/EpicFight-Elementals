@@ -1,7 +1,7 @@
 package net.kenji.epic_fight_elementals.capabilities;
 
-import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.api.ElementalSpellHolder;
+import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
 import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
@@ -10,7 +10,6 @@ import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSp
 import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -25,23 +24,21 @@ public class ElementalCapability implements IElementalCapability {
     }
 
     @Override
-    public SpellSetResult setImbuedElemental(ServerPlayer serverPlayer,  @Nullable AbstractElementalSpell elemental, boolean force) {
-        ItemStack stack = serverPlayer.getMainHandItem();
+    public SpellSetResult setImbuedElemental(ItemStack stack, @Nullable AbstractElementalSpell elemental, boolean force) {
         SpellSetResult result = holder.setImbuedElemental(elemental, force);
 
         if(stack.getItem() instanceof AbstractElementalWeapon weapon){
-            weapon.updateElemental(serverPlayer, holder);
+            weapon.updateElemental(holder, stack);
         }
         return result;
     }
 
     @Override
-    public SpellSetResult setImbuedElemental(ServerPlayer serverPlayer, @Nullable String spellId, boolean force) {
-        ItemStack stack = serverPlayer.getMainHandItem();
+    public SpellSetResult setImbuedElemental(ItemStack stack, @Nullable String spellId, boolean force) {
         SpellSetResult result = holder.setImbuedElemental(spellId, force);
 
         if(stack.getItem() instanceof AbstractElementalWeapon weapon){
-            weapon.updateElemental(serverPlayer, holder);
+            weapon.updateElemental(holder, stack);
         }
         return result;    }
 

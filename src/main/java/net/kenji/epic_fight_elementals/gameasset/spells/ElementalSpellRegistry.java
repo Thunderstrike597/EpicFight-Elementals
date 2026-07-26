@@ -36,6 +36,15 @@ public class ElementalSpellRegistry {
         return SPELLS.register(spell.getElementalName(), () -> spell);
     }
 
+    public static AbstractElementalSpell getSpellFromRegistryName(String name){
+        for(AbstractElementalSpell spell : REGISTRY.get().getValues()){
+            if(spell.getElementalName().equals(name)){
+                return spell;
+            }
+        }
+        return null;
+    }
+
 
     static {
         SPELLS = DeferredRegister.create(SPELL_REGISTRY_KEY, EpicFightElementals.MODID);

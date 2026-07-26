@@ -1,7 +1,7 @@
 package net.kenji.epic_fight_elementals.tab;
 
 import net.kenji.epic_fight_elementals.EpicFightElementals;
-import net.kenji.epic_fight_elementals.blocks.ModBlocks;
+import net.kenji.epic_fight_elementals.registry.ModBlocks;
 import net.kenji.epic_fight_elementals.registry.ModItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,6 +21,8 @@ public class ModTab {
             .displayItems((itemDisplayParameters, output) -> {
                 output.accept(ModItems.FIRE_TACHI.get());
                 output.accept(ModBlocks.ELEMENT_FUSION_STATION.get());
+                output.accept(ModBlocks.PEDESTAL.get());
+                output.accept(ModBlocks.FUSION_PEDESTAL.get());
 
            })
             .build());

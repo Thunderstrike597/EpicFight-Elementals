@@ -1,18 +1,16 @@
 package net.kenji.epic_fight_elementals;
 
 import com.mojang.logging.LogUtils;
-import net.kenji.epic_fight_elementals.blocks.ModBlocks;
-import net.kenji.epic_fight_elementals.blocks.entity.ModBlockEntities;
+import net.kenji.epic_fight_elementals.client.render.block.SwordPedistoolRenderer;
 import net.kenji.epic_fight_elementals.client.screen.ElementFusionScreen;
 import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
 import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
-import net.kenji.epic_fight_elementals.registry.ModItems;
-import net.kenji.epic_fight_elementals.registry.ModMenuTypes;
-import net.kenji.epic_fight_elementals.registry.ModRecipes;
+import net.kenji.epic_fight_elementals.registry.*;
 import net.kenji.epic_fight_elementals.tab.ModTab;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -87,7 +85,14 @@ public class EpicFightElementals {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             MenuScreens.register(ModMenuTypes.ELEMENT_FUSION_MENU.get(), ElementFusionScreen::new);
-
+            BlockEntityRenderers.register(
+                    ModBlockEntities.PEDESTAL.get(),
+                    SwordPedistoolRenderer::new
+            );
+            BlockEntityRenderers.register(
+                    ModBlockEntities.FUSION_PEDESTAL.get(),
+                    SwordPedistoolRenderer::new
+            );
         }
     }
 }

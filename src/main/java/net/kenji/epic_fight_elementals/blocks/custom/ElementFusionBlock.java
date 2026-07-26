@@ -2,7 +2,7 @@ package net.kenji.epic_fight_elementals.blocks.custom;
 
 
 import net.kenji.epic_fight_elementals.blocks.entity.ElementFusionBlockEntity;
-import net.kenji.epic_fight_elementals.blocks.entity.ModBlockEntities;
+import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;

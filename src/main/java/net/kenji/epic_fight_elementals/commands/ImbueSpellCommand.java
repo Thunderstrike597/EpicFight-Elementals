@@ -9,7 +9,6 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.logging.LogUtils;
 import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -17,13 +16,11 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
 
 import java.util.concurrent.atomic.AtomicReference;
-
-import org.slf4j.Logger;
 
 public class ImbueSpellCommand {
 
@@ -74,7 +71,7 @@ public class ImbueSpellCommand {
                 ItemStack stack = serverPlayer.getMainHandItem();
                 if (stack.getItem() instanceof AbstractElementalWeapon weapon) {
                     context.getSource().sendSuccess(() -> Component.literal("Successfully Imbued Elemental Spell Id: " + spell), true);
-                    weapon.imbueElementOnItem(stack, serverPlayer, spell, force);
+                    weapon.imbueElementOnItem(stack, spell, force);
                     return 1;
                 } else {
                     context.getSource().sendFailure(Component.literal("Unable to Imbue Element! Weapon Not An Elemental Weapon!" + spell));

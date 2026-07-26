@@ -3,6 +3,7 @@ package net.kenji.epic_fight_elementals.blocks.entity;
 import net.kenji.epic_fight_elementals.EpicFightElementals;
 import net.kenji.epic_fight_elementals.client.menu.ElementFusionMenu;
 import net.kenji.epic_fight_elementals.recipes.ElementFusionRecipe;
+import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;

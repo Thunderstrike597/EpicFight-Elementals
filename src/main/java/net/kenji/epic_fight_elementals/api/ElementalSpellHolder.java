@@ -8,7 +8,6 @@ import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpe
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
 import net.kenji.epic_fight_elementals.network.ClientSyncElementalPacket;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -38,18 +37,20 @@ public class ElementalSpellHolder {
         return elementType.universalOrdinal();
     }
 
-    public void writeToBuf(FriendlyByteBuf buf){
+    public void writeToBuf(ClientSyncElementalPacket packet, FriendlyByteBuf buf){
         var spellName1 = getElementalSpellNameOrEmpty(strikeSpell);
         var spellName2 = getElementalSpellNameOrEmpty(rangedSpell);
         var typeId = getElementId();
         buf.writeUtf(spellName1);
         buf.writeUtf(spellName2);
         buf.writeInt(typeId);
+        buf.writeItemStack(packet.stack(), false);
     }
     public static ClientSyncElementalPacket readFromBytes(FriendlyByteBuf buf){
         var spellName1 = buf.readUtf();
         var spellName2 = buf.readUtf();
         var typeId = buf.readInt();
+        var itemStack = buf.readItem();
 
         MeleeElementalSpell meleeSpell = MeleeElementalSpell.spellFromName(spellName1);
         RangedElementalSpell rangedSpell = RangedElementalSpell.spellFromName(spellName2);
@@ -58,7 +59,7 @@ public class ElementalSpellHolder {
 
         ElementalSpellHolder holder = new ElementalSpellHolder(meleeSpell, rangedSpell, type);
 
-        return new ClientSyncElementalPacket(holder);
+        return new ClientSyncElementalPacket(holder, itemStack);
     }
 
     public Optional<ElementType> getElementType() {

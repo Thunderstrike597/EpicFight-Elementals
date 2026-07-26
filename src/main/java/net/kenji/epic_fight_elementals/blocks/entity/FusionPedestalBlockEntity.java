@@ -1,0 +1,241 @@
+package net.kenji.epic_fight_elementals.blocks.entity;
+
+import net.kenji.epic_fight_elementals.blocks.custom.FusionPedestalBlock;
+import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
+import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
+import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
+import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.recipes.pedestal.FusionRecipe;
+import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
+import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
+import net.kenji.epic_fight_elementals.registry.ModRecipes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jline.utils.Log;
+
+import java.util.Arrays;
+
+/**
+ * The central pedestal block entity. This is the "main inhibitor" of the
+ * fusion logic - it scans the 8 pedestals around it, checks them against the
+ * loaded {@link FusionRecipe}s, and runs the fusion timer.
+ *
+ * Ring layout: index 0 (roman numeral I in the concept art) = due north of
+ * this block, then clockwise in 45 degree steps up to index 7 (VIII / VII
+ * position depending how you count - see RING_OFFSETS below) . Offsets are
+ * computed with simple trig rather than hardcoded, so changing RADIUS is all
+ * you need if you want the ring bigger/smaller.
+ */
+public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
+
+    public static final int RING_SIZE = 8;
+
+    /**
+     * Precomputed offsets for the 8 ring positions, north = index 0, going
+     * clockwise (N, NE, E, SE, S, SW, W, NW) to match the concept art's
+     * roman numerals I-VIII.
+     *
+     * Note: because Minecraft positions are integers, the diagonal offsets
+     * (indices 1, 3, 5, 7) round to a slightly shorter distance from center
+     * (~1.41 blocks at RADIUS=2) than the cardinal ones (exactly 2 blocks).
+     * That's an unavoidable consequence of putting 8 evenly-spaced points on
+     * a block grid - if you want a perfect octagon instead of an
+     * approximated circle, replace this method with a hardcoded BlockPos[]
+     * of your own choosing; everything else in this class only cares that
+     * RING_OFFSETS.length == 8 and that index order matches the art.
+     */
+    private static final BlockPos[] RING_OFFSETS = {
+            new BlockPos(0, 0, -3),  // 0 (I)    N
+            new BlockPos(2, 0, -2),  // 1 (II)   NE
+            new BlockPos(3, 0, 0),   // 2 (III)  E
+            new BlockPos(2, 0, 2),   // 3 (IV)   SE
+            new BlockPos(0, 0, 3),   // 4 (V)    S
+            new BlockPos(-2, 0, 2),  // 5 (VI)   SW
+            new BlockPos(-3, 0, 0),  // 6 (VII)  W
+            new BlockPos(-2, 0, -2), // 7 (VIII) NW
+    };
+
+    public static final BlockEntityTicker<FusionPedestalBlockEntity> TICKER = FusionPedestalBlockEntity::tick;
+
+    private FusionRecipe activeRecipe;
+    private int progress;
+    private boolean crafting;
+
+    public FusionPedestalBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.FUSION_PEDESTAL.get(), pos, state);
+    }
+
+    public boolean isCrafting() {
+        return crafting;
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+
+    public int getProcessingTicks() {
+        return activeRecipe == null ? 0 : activeRecipe.getProcessingTicks();
+    }
+
+    /** Absolute world position of ring slot {@code ringIndex} (0-7). */
+    public BlockPos getRingPos(int ringIndex) {
+        Direction facing = getBlockState().getValue(FusionPedestalBlock.FACING);
+        return worldPosition.offset(rotateForFacing(RING_OFFSETS[ringIndex], facing));
+    }
+
+    // RING_OFFSETS are defined assuming facing == NORTH. Rotates clockwise
+// (as viewed from above) to match whichever way the block actually faces.
+    private static BlockPos rotateForFacing(BlockPos offset, Direction facing) {
+        int steps = switch (facing) {
+            case NORTH -> 0;
+            case EAST -> 1;
+            case SOUTH -> 2;
+            case WEST -> 3;
+            default -> 0; // vertical directions shouldn't happen for a horizontal block
+        };
+        BlockPos rotated = offset;
+        for (int i = 0; i < steps; i++) {
+            rotated = new BlockPos(-rotated.getZ(), 0, rotated.getX()); // 90° clockwise
+        }
+        return rotated;
+    }
+
+    /** Reads the current contents of all 8 surrounding pedestals, in ring-index order. */
+    public ItemStack[] scanRing() {
+        ItemStack[] ring = new ItemStack[RING_SIZE];
+        Arrays.fill(ring, ItemStack.EMPTY);
+        if (level == null) {
+            return ring;
+        }
+        for (int i = 0; i < RING_SIZE; i++) {
+            if (level.getBlockEntity(getRingPos(i)) instanceof PedestalBlockEntity pedestal) {
+                ring[i] = pedestal.getHeldItem();
+            }
+        }
+        return ring;
+    }
+
+    /**
+     * Called from {@link FusionPedestalBlock#use} when the player right
+     * clicks the main pedestal with an empty hand while it holds an item.
+     * Kicks off the fusion timer if - and only if - a recipe matches right
+     * now.
+     */
+    public void startFusion(Player player) {
+        if (level == null || level.isClientSide || crafting) {
+            return;
+        }
+        if (!(getHeldItem().getItem() instanceof AbstractElementalWeapon)) {
+            return;
+        }
+        FusionRecipe recipe = findMatchingRecipe(scanRing());
+        if (recipe == null) {
+            return;
+        }
+
+        this.activeRecipe = recipe;
+        this.progress = 0;
+        this.crafting = true;
+        syncToClient();
+    }
+
+    private FusionRecipe findMatchingRecipe(ItemStack[] ring) {
+        if (level == null) {
+            return null;
+        }
+        PedestalContainer container = new PedestalContainer(getHeldItem(), ring);
+
+        return level.getRecipeManager()
+                .getAllRecipesFor(ModRecipes.FUSION_TYPE.get())
+                .stream()
+                .filter(recipe -> recipe.matches(container, level))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, FusionPedestalBlockEntity be) {
+        if (level.isClientSide || !be.crafting || be.activeRecipe == null) {
+            return;
+        }
+        be.progress++;
+        if (be.progress >= be.activeRecipe.getProcessingTicks()) {
+            be.completeFusion();
+        }
+    }
+
+    private void completeFusion() {
+        if (level == null || activeRecipe == null) {
+            return;
+        }
+
+        // Only clears the pedestals the recipe actually required. Slots that
+        // held items but weren't part of the recipe are left alone. If you'd
+        // rather wipe all 8 surrounding pedestals unconditionally instead,
+        // drop the `activeRecipe.requiresIndex(i)` check below.
+        for (int i = 0; i < RING_SIZE; i++) {
+            if (activeRecipe.requiresIndex(i) && level.getBlockEntity(getRingPos(i)) instanceof PedestalBlockEntity pedestal) {
+                pedestal.removeHeldItem();
+            }
+        }
+
+
+        onFusionComplete(getHeldItem(), activeRecipe);
+
+        this.activeRecipe = null;
+        this.progress = 0;
+        this.crafting = false;
+        syncToClient();
+    }
+
+    /**
+     * Fires once the fusion completes. The weapon is still sitting in this
+     * pedestal's slot (getHeldItem()) - do your elemental-assignment logic
+     * here (e.g. write to the ElementalCapability on the stack).
+     */
+    protected void onFusionComplete(ItemStack weapon, FusionRecipe recipe) {
+        // TODO: implement elemental assignment logic
+        AbstractElementalSpell spell = recipe.getResultSpell();
+        Log.info("LOGGING FUSION COMPLETE!!");
+        if(spell == null){
+            Log.info("OUTPUT SPELL NULL!");
+            return;
+        }
+        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(weapon);
+        if(elementalCapability == null)return;
+
+        elementalCapability.setImbuedElemental(weapon, spell, false);
+
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putBoolean("Crafting", crafting);
+        tag.putInt("Progress", progress);
+        if (activeRecipe != null) {
+            tag.putString("ActiveRecipe", activeRecipe.getId().toString());
+        }
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        crafting = tag.getBoolean("Crafting");
+        progress = tag.getInt("Progress");
+        if (level != null && tag.contains("ActiveRecipe")) {
+            ResourceLocation id = new ResourceLocation(tag.getString("ActiveRecipe"));
+            level.getRecipeManager().byKey(id).ifPresent(recipe -> {
+                if (recipe instanceof FusionRecipe fusionRecipe) {
+                    this.activeRecipe = fusionRecipe;
+                }
+            });
+        }
+    }
+}

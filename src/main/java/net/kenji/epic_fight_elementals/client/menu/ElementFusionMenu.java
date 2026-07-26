@@ -1,6 +1,6 @@
 package net.kenji.epic_fight_elementals.client.menu;
 
-import net.kenji.epic_fight_elementals.blocks.ModBlocks;
+import net.kenji.epic_fight_elementals.registry.ModBlocks;
 import net.kenji.epic_fight_elementals.blocks.entity.ElementFusionBlockEntity;
 import net.kenji.epic_fight_elementals.client.menu.slots.*;
 import net.kenji.epic_fight_elementals.registry.ModMenuTypes;
@@ -22,8 +22,8 @@ public class ElementFusionMenu extends AbstractContainerMenu {
 
     public ElementFusionMenu(int pContainerId, Inventory inv, FriendlyByteBuf extraData){
         this(pContainerId, inv, inv.player.level().getBlockEntity(extraData.readBlockPos()), new SimpleContainerData(5));
-
     }
+
     public ElementFusionMenu(int pContainerId, Inventory inv, BlockEntity entity, ContainerData data) {
         super(ModMenuTypes.ELEMENT_FUSION_MENU.get(), pContainerId);
         checkContainerSize(inv, 5);

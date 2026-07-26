@@ -46,18 +46,18 @@ public class AbstractElementalWeapon extends WeaponItem {
         return Optional.empty();
     }
 
-    public void imbueElementOnItem(ItemStack stack, ServerPlayer serverPlayer, AbstractElementalSpell elementalId, boolean force) {
+    public void imbueElementOnItem(ItemStack stack, AbstractElementalSpell elementalId, boolean force) {
         if (stack.getItem() != this)
             return;
 
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
         if (elemental != null) {
-            elemental.setImbuedElemental(serverPlayer, elementalId, force);
+            elemental.setImbuedElemental(stack, elementalId, force);
         }
     }
 
-    public void updateElemental(ServerPlayer serverPlayer, ElementalSpellHolder holder){
-        EFEPacketHandler.sendToPlayer(new ClientSyncElementalPacket(holder), serverPlayer);
+    public void updateElemental(ElementalSpellHolder holder,ItemStack stack){
+        EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack));
     }
 
     @Override
@@ -65,11 +65,11 @@ public class AbstractElementalWeapon extends WeaponItem {
         return new ElementalCapabilityProvider();
     }
 
-    public void imbueElementOnItem(ServerPlayer serverPlayer, ItemStack stack, String elementalId, boolean force) {
+    public void imbueElementOnItem(ItemStack stack, String elementalId, boolean force) {
         if (stack.getItem() != this) return;
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
         if (elemental != null) {
-            elemental.setImbuedElemental(serverPlayer, elementalId, force);
+            elemental.setImbuedElemental(stack, elementalId, force);
         }
     }
 
@@ -108,7 +108,7 @@ public class AbstractElementalWeapon extends WeaponItem {
         IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(stack);
         if(elementalCapability == null)return;
         ElementalSpellHolder holder = elementalCapability.getElementalHolder();
-        updateElemental(serverPlayer, holder);
+        updateElemental(holder, stack);
     }
 
 
