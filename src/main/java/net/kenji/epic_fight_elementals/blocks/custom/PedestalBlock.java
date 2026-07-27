@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One of the 8 satellite pedestals. Right-click with an item to place it on
- * top, right-click empty-handed to take it back off. All fusion logic lives
+ * top, right-click empty-handed to take it back off. All element_fusion logic lives
  * on {@link FusionPedestalBlock} / {@link FusionPedestalBlockEntity} - this
  * block is just storage.
  */

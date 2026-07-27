@@ -29,6 +29,10 @@ public class ElementalSpellHolder {
         this.elementType = elementType;
     }
 
+    public boolean hasSpell(AbstractElementalSpell spell){
+       return spell == strikeSpell || spell == rangedSpell;
+    }
+
     public String getElementalSpellNameOrEmpty(AbstractElementalSpell spell){
       return spell != null ? spell.getElementalId() : "";
     }

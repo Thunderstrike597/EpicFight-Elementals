@@ -12,31 +12,32 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import java.util.HashMap;
 import java.util.Map;
 
-public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
+public class ElementalFusionRecipeSerializer implements RecipeSerializer<ElementalFusionRecipe> {
+
+
 
     @Override
-    public FusionRecipe fromJson(ResourceLocation id, JsonObject json) {
+    public ElementalFusionRecipe fromJson(ResourceLocation id, JsonObject json) {
         int ticks = GsonHelper.getAsInt(json, "ticks");
 
         Map<Integer, Ingredient> ring = new HashMap<>();
         JsonObject ingredientsJson = GsonHelper.getAsJsonObject(json, "ingredients");
         String outputSpellName = GsonHelper.getAsString(json, "output");
-        boolean isRune = GsonHelper.getAsBoolean(json, "is_rune");
 
         for (String key : ingredientsJson.keySet()) {
             int index = Integer.parseInt(key);
-            if (index < 0 || index >= FusionRecipe.RING_SIZE) {
+            if (index < 0 || index >= ElementalFusionRecipe.RING_SIZE) {
                 throw new IllegalArgumentException("Fusion recipe ring index must be 0-7, got " + index);
             }
             ring.put(index, Ingredient.fromJson(ingredientsJson.get(key)));
         }
 
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(outputSpellName);
-        return new FusionRecipe(id, ring, spell, isRune, ticks);
+        return new ElementalFusionRecipe(id, ring, spell, ticks);
     }
 
     @Override
-    public FusionRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+    public ElementalFusionRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
         int ticks = buffer.readVarInt();
         int count = buffer.readVarInt();
         Map<Integer, Ingredient> ring = new HashMap<>();
@@ -45,12 +46,11 @@ public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
             ring.put(index, Ingredient.fromNetwork(buffer));
         }
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(buffer.readUtf());
-        boolean isRune = buffer.readBoolean();
-        return new FusionRecipe(id, ring, spell, isRune, ticks);
+        return new ElementalFusionRecipe(id, ring, spell, ticks);
     }
 
     @Override
-    public void toNetwork(FriendlyByteBuf buffer, FusionRecipe recipe) {
+    public void toNetwork(FriendlyByteBuf buffer, ElementalFusionRecipe recipe) {
         buffer.writeVarInt(recipe.getProcessingTicks());
         Map<Integer, Ingredient> ring = recipe.requiredRingIngredientsView();
         AbstractElementalSpell spell = recipe.requiredSpellView();
@@ -60,6 +60,5 @@ public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
             entry.getValue().toNetwork(buffer);
         }
         buffer.writeUtf(spell.getElementalId());
-        buffer.writeBoolean(recipe.isRune());
     }
 }

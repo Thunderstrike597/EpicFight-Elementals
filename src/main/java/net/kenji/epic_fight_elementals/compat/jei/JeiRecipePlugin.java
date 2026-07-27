@@ -5,7 +5,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.kenji.epic_fight_elementals.EpicFightElementals;
-import net.kenji.epic_fight_elementals.recipes.pedestal.FusionRecipe;
+import net.kenji.epic_fight_elementals.recipes.pedestal.ElementalFusionRecipe;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -32,7 +32,7 @@ public class JeiRecipePlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         RecipeManager recipeManager = Minecraft.getInstance().level.getRecipeManager();
 
-        List<FusionRecipe> fusionRecipes = recipeManager.getAllRecipesFor(ModRecipes.FUSION_TYPE.get());
+        List<ElementalFusionRecipe> fusionRecipes = recipeManager.getAllRecipesFor(ModRecipes.ELEMENTAL_FUSION_TYPE.get());
         registration.addRecipes(FusionCategory.FUSION_TYPE, fusionRecipes);
         Log.info("registering recipes: " + recipeManager.getRecipeIds());
     }

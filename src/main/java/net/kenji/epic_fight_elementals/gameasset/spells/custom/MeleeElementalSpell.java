@@ -13,7 +13,7 @@ public class MeleeElementalSpell extends AbstractElementalSpell {
 
     @Override
     public Component getFormattedTooltipInfo() {
-        return Component.literal("Melee Spell: " + super.getFormattedTooltipInfo().getString());
+        return Component.literal("Melee Spell: ").append(super.getFormattedTooltipInfo());
     }
     public static MeleeElementalSpell spellFromName(String name){
         if(name != null) {

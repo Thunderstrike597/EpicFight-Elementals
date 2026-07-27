@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * One of the 8 satellite pedestals that surround the central
  * {@link FusionPedestalBlockEntity}. Deliberately dumb - it just holds an
- * item. All the scanning/matching/index logic lives on the main pedestal so
+ * item. All the scanning/matching/index logic lives on the main rune_fusion so
  * there's a single source of truth for the recipe state.
  */
 public class PedestalBlockEntity extends AbstractPedestalBlockEntity {

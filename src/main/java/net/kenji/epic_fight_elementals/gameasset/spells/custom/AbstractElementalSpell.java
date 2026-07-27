@@ -5,13 +5,14 @@ import io.redspace.ironsspellbooks.api.magic.SpellSelectionManager;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import net.kenji.epic_fight_elementals.api.ElementalProperties;
 import net.kenji.epic_fight_elementals.api.ITranslatableProperty;
-import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
+import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -62,9 +63,9 @@ public abstract class AbstractElementalSpell implements ITranslatableProperty {
     }
 
     public Component getFormattedTooltipInfo(){
-        Color color = this.elementalProperties.elementType.getTooltipColor();
+        int color = this.elementalProperties.elementType.getTooltipColor();
 
-        return Component.literal(this.elementalProperties.weaponSpell.get().getSpellName().formatted(color));
+        return Component.translatable(this.getTranslationKey()).withStyle(Style.EMPTY.withColor(color));
     }
 
 
@@ -82,7 +83,10 @@ public abstract class AbstractElementalSpell implements ITranslatableProperty {
 
     public void tickCastCooldown(Player player){
         ItemStack stack = player.getMainHandItem();
-        if(!(stack.getItem() instanceof AbstractElementalWeapon))return;
+        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(stack);
+
+        if(elementalCapability == null || !elementalCapability.isItemValid(stack))return;
+
         int currentCooldown = cooldownMap.getOrDefault(stack, 0);
 
 

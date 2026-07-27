@@ -21,7 +21,7 @@ public class RangedElementalSpell extends AbstractElementalSpell {
 
     @Override
     public Component getFormattedTooltipInfo() {
-        return Component.literal("Ranged Spell: " + super.getFormattedTooltipInfo().getString());
+        return Component.literal("Ranged Spell: ").append(super.getFormattedTooltipInfo());
     }
     public static RangedElementalSpell spellFromName(String name){
         if(name != null) {

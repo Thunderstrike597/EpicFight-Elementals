@@ -38,7 +38,6 @@ public record ClientSyncElementalPacket(ElementalSpellHolder holder, ItemStack s
         IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(packet.stack);
 
         if(elementalCapability == null)return;
-
         elementalCapability.setHolder(packet.holder);
     }
 }

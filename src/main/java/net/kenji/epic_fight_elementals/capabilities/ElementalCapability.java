@@ -118,6 +118,7 @@ public class ElementalCapability implements IElementalCapability {
         EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack));
     }
 
+
     @Override
     public void setHolder(ElementalSpellHolder holder) {
         this.holder = holder;

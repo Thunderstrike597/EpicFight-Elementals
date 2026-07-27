@@ -7,11 +7,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Read-only snapshot of a fusion attempt, used only so {@link FusionRecipe}
+ * Read-only snapshot of a element_fusion attempt, used only so {@link ElementalFusionRecipe}
  * can implement vanilla's {@code Recipe<Container>} interface (which is what
  * gets it loaded/reloaded through the normal datapack recipe pipeline).
  *
- * Slot 0 = the item in the main pedestal. Slots 1-8 = ring indices 0-7
+ * Slot 0 = the item in the main rune_fusion. Slots 1-8 = ring indices 0-7
  * (roman numerals I-VIII in the concept art).
  */
 public class PedestalContainer implements Container {

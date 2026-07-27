@@ -20,7 +20,7 @@ public class ModBlockEntities {
                     ModBlocks.ELEMENT_FUSION_STATION.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<PedestalBlockEntity>> PEDESTAL =
-            BLOCK_ENTITIES.register("pedestal", () -> BlockEntityType.Builder.of(
+            BLOCK_ENTITIES.register("rune_fusion", () -> BlockEntityType.Builder.of(
                     PedestalBlockEntity::new, ModBlocks.PEDESTAL.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<FusionPedestalBlockEntity>> FUSION_PEDESTAL =

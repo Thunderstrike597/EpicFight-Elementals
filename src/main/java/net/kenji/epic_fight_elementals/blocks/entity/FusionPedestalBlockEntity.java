@@ -4,7 +4,9 @@ import net.kenji.epic_fight_elementals.blocks.custom.FusionPedestalBlock;
 import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
 import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.recipes.pedestal.FusionRecipe;
+import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
+import net.kenji.epic_fight_elementals.recipes.pedestal.AbstractFusionRecipe;
+import net.kenji.epic_fight_elementals.recipes.pedestal.ElementalFusionRecipe;
 import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
 import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
@@ -17,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,9 +28,9 @@ import org.jline.utils.Log;
 import java.util.Arrays;
 
 /**
- * The central pedestal block entity. This is the "main inhibitor" of the
- * fusion logic - it scans the 8 pedestals around it, checks them against the
- * loaded {@link FusionRecipe}s, and runs the fusion timer.
+ * The central rune_fusion block entity. This is the "main inhibitor" of the
+ * element_fusion logic - it scans the 8 pedestals around it, checks them against the
+ * loaded {@link ElementalFusionRecipe}s, and runs the element_fusion timer.
  *
  * Ring layout: index 0 (roman numeral I in the concept art) = due north of
  * this block, then clockwise in 45 degree steps up to index 7 (VIII / VII
@@ -74,7 +77,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
 
     public static final BlockEntityTicker<FusionPedestalBlockEntity> TICKER = FusionPedestalBlockEntity::tick;
 
-    private FusionRecipe activeRecipe;
+    private AbstractFusionRecipe activeRecipe;
     private int progress;
     private boolean crafting;
 
@@ -134,8 +137,8 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
 
     /**
      * Called from {@link FusionPedestalBlock#use} when the player right
-     * clicks the main pedestal with an empty hand while it holds an item.
-     * Kicks off the fusion timer if - and only if - a recipe matches right
+     * clicks the main rune_fusion with an empty hand while it holds an item.
+     * Kicks off the element_fusion timer if - and only if - a recipe matches right
      * now.
      */
     public void startFusion(Player player) {
@@ -147,7 +150,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (elementalCapability == null || !elementalCapability.isItemValid(getHeldItem())) {
             return;
         }
-        FusionRecipe recipe = findMatchingRecipe(scanRing());
+        AbstractFusionRecipe recipe = findMatchingRecipe(scanRing());
         if (recipe == null) {
             return;
         }
@@ -158,18 +161,29 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         syncToClient();
     }
 
-    private FusionRecipe findMatchingRecipe(ItemStack[] ring) {
+    private AbstractFusionRecipe findMatchingRecipe(ItemStack[] ring) {
         if (level == null) {
             return null;
         }
         PedestalContainer container = new PedestalContainer(getHeldItem(), ring);
 
-        return level.getRecipeManager()
-                .getAllRecipesFor(ModRecipes.FUSION_TYPE.get())
-                .stream()
-                .filter(recipe -> recipe.matches(container, level))
-                .findFirst()
-                .orElse(null);
+        if(getHeldItem().getItem() instanceof ElementalRune) {
+            return level.getRecipeManager()
+                    .getAllRecipesFor(ModRecipes.ELEMENTAL_FUSION_TYPE.get())
+                    .stream()
+                    .filter(recipe -> recipe.matches(container, level))
+                    .findFirst()
+                    .orElse(null);
+        }
+        else if(getHeldItem().getItem() instanceof SwordItem) {
+            return level.getRecipeManager()
+                    .getAllRecipesFor(ModRecipes.RUNE_FUSION_TYPE.get())
+                    .stream()
+                    .filter(recipe -> recipe.matches(container, level))
+                    .findFirst()
+                    .orElse(null);
+        }
+        return null;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FusionPedestalBlockEntity be) {
@@ -207,7 +221,8 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         particleAnimTick++;
     }
 
-    public void playFusionSounds(ServerLevel serverLevel, FusionRecipe recipe){
+    public void playFusionSounds(ServerLevel serverLevel, AbstractFusionRecipe recipe){
+
         AbstractElementalSpell spell = activeRecipe.getResultSpell();
 
         if(spell == null) return;
@@ -220,7 +235,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         lastSoundTick = MAX_SOUND_TICK;
     }
 
-    private void spawnSpiralParticle(ServerLevel serverLevel, int tickIndex, int totalTicks, FusionRecipe activeRecipe) {
+    private void spawnSpiralParticle(ServerLevel serverLevel, int tickIndex, int totalTicks, AbstractFusionRecipe activeRecipe) {
         if (serverLevel == null || totalTicks <= 0) {
             return;
         }
@@ -273,11 +288,11 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
     }
 
     /**
-     * Fires once the fusion completes. The weapon is still sitting in this
-     * pedestal's slot (getHeldItem()) - do your elemental-assignment logic
+     * Fires once the element_fusion completes. The weapon is still sitting in this
+     * rune_fusion's slot (getHeldItem()) - do your elemental-assignment logic
      * here (e.g. write to the ElementalCapability on the stack).
      */
-    protected void onFusionComplete(ItemStack weapon, FusionRecipe recipe) {
+    protected void onFusionComplete(ItemStack weapon, AbstractFusionRecipe recipe) {
         // TODO: implement elemental assignment logic
         AbstractElementalSpell spell = recipe.getResultSpell();
         Log.info("LOGGING FUSION COMPLETE!!");
@@ -310,7 +325,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (level != null && tag.contains("ActiveRecipe")) {
             ResourceLocation id = new ResourceLocation(tag.getString("ActiveRecipe"));
             level.getRecipeManager().byKey(id).ifPresent(recipe -> {
-                if (recipe instanceof FusionRecipe fusionRecipe) {
+                if (recipe instanceof ElementalFusionRecipe fusionRecipe) {
                     this.activeRecipe = fusionRecipe;
                 }
             });

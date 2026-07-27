@@ -24,8 +24,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The central pedestal. Right-click with an item to place it in the middle
- * slot; right-click empty-handed once it's occupied to attempt the fusion
+ * The central rune_fusion. Right-click with an item to place it in the middle
+ * slot; right-click empty-handed once it's occupied to attempt the element_fusion
  * (this is what scans the ring and starts the timer if a recipe matches).
  */
 public class FusionPedestalBlock extends BaseEntityBlock {
@@ -95,12 +95,12 @@ public class FusionPedestalBlock extends BaseEntityBlock {
         }
 
         if (handItem.isEmpty()) {
-            // Occupied pedestal + empty hand = try to start the fusion.
+            // Occupied rune_fusion + empty hand = try to start the element_fusion.
             fusionPedestal.startFusion(player);
             return InteractionResult.CONSUME;
         }
 
-        // Occupied pedestal + item in hand: ignored. Add swap-out logic here
+        // Occupied rune_fusion + item in hand: ignored. Add swap-out logic here
         // if you'd rather empty-hand-click pull the item back out instead.
         return InteractionResult.PASS;
     }

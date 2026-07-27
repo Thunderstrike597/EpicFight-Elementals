@@ -24,6 +24,8 @@ public class ModTab {
                 output.accept(ModBlocks.PEDESTAL.get());
                 output.accept(ModBlocks.FUSION_PEDESTAL.get());
 
+                output.accept(ModItems.ELEMENTAL_RUNE.get());
+
            })
             .build());
 

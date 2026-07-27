@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Shared base for every pedestal in the fusion setup - both the central
+ * Shared base for every rune_fusion in the element_fusion setup - both the central
  * {@link FusionPedestalBlockEntity} and the 8 surrounding
  * {@link PedestalBlockEntity} instances extend this.
  *
@@ -33,9 +33,9 @@ public abstract class AbstractPedestalBlockEntity extends BlockEntity {
     }
 
     /**
-     * Sets the item on this pedestal. No validation is performed here -
-     * e.g. "only weapons on the main pedestal" is enforced by the block's
-     * use() method, not this class, so both pedestal types can share it.
+     * Sets the item on this rune_fusion. No validation is performed here -
+     * e.g. "only weapons on the main rune_fusion" is enforced by the block's
+     * use() method, not this class, so both rune_fusion types can share it.
      */
     public void setHeldItem(ItemStack stack) {
         this.heldItem = stack;
