@@ -1,0 +1,31 @@
+{
+  "type": "efe:elemental_fusion",
+  "ticks": 200,
+  "ingredients": {
+    "0": {
+      "item": "minecraft:bow"
+    },
+    "1": {
+      "item": "minecraft:fire_charge"
+    },
+    "2": {
+      "item": "minecraft:blaze_powder"
+    },
+    "3": {
+      "item": "minecraft:blaze_rod"
+    },
+    "4": {
+      "item": "minecraft:diamond"
+    },
+    "5": {
+      "item": "minecraft:blaze_rod"
+    },
+    "6": {
+      "item": "minecraft:blaze_powder"
+    },
+    "7": {
+      "item": "minecraft:fire_charge"
+    }
+  },
+  "output": "fire_bolt"
+}

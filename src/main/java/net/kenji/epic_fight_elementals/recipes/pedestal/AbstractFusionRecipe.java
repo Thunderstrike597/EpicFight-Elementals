@@ -7,7 +7,8 @@ public abstract class AbstractFusionRecipe implements Recipe<PedestalContainer> 
 
     public abstract int getProcessingTicks();
 
-    public abstract AbstractElementalSpell getResultSpell();
 
+
+    public abstract AbstractElementalSpell getResultSpell(PedestalContainer container);
     public abstract boolean requiresIndex(int ringIndex);
 }

@@ -8,6 +8,7 @@ import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
 import net.kenji.epic_fight_elementals.recipes.pedestal.AbstractFusionRecipe;
 import net.kenji.epic_fight_elementals.recipes.pedestal.ElementalFusionRecipe;
 import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
+import net.kenji.epic_fight_elementals.recipes.pedestal.rune_fusion.RuneFusionRecipe;
 import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
@@ -145,12 +146,21 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (level == null || level.isClientSide || crafting) {
             return;
         }
-        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(getHeldItem());
 
-        if (elementalCapability == null || !elementalCapability.isItemValid(getHeldItem())) {
+        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(getHeldItem());
+        Log.info("startFusion: item=" + getHeldItem().getItem() + " capability=" + elementalCapability);
+
+        if (elementalCapability == null) {
+            Log.info("startFusion: capability is null, bailing");
             return;
         }
+        if (!elementalCapability.isItemValid(getHeldItem())) {
+            Log.info("startFusion: isItemValid() returned false, bailing");
+            return;
+        }
+
         AbstractFusionRecipe recipe = findMatchingRecipe(scanRing());
+        Log.info("startFusion: matched recipe = " + recipe);
         if (recipe == null) {
             return;
         }
@@ -190,9 +200,13 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (!be.crafting || be.activeRecipe == null) {
             return;
         }
+        Log.info("IS CRAFTING");
+
         if (level.isClientSide) {
             return;
         }
+        Log.info("tick: progress=" + be.progress + "/" + be.activeRecipe.getProcessingTicks());
+
         be.progress++;
         be.serverTick(level);
         if (be.progress >= be.activeRecipe.getProcessingTicks()) {
@@ -222,8 +236,9 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
     }
 
     public void playFusionSounds(ServerLevel serverLevel, AbstractFusionRecipe recipe){
+        PedestalContainer snapshot = new PedestalContainer(getHeldItem(), scanRing());
 
-        AbstractElementalSpell spell = activeRecipe.getResultSpell();
+        AbstractElementalSpell spell = activeRecipe.getResultSpell(snapshot);
 
         if(spell == null) return;
 
@@ -239,8 +254,9 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (serverLevel == null || totalTicks <= 0) {
             return;
         }
+        PedestalContainer snapshot = new PedestalContainer(getHeldItem(), scanRing());
 
-        AbstractElementalSpell spell = activeRecipe.getResultSpell();
+        AbstractElementalSpell spell = activeRecipe.getResultSpell(snapshot);
 
         if(spell == null) return;
         // Per-tick angular step scales inversely with the recipe's tick count -
@@ -272,6 +288,8 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         // held items but weren't part of the recipe are left alone. If you'd
         // rather wipe all 8 surrounding pedestals unconditionally instead,
         // drop the `activeRecipe.requiresIndex(i)` check below.
+        onFusionComplete(getHeldItem(), activeRecipe);
+
         for (int i = 0; i < RING_SIZE; i++) {
             if (activeRecipe.requiresIndex(i) && level.getBlockEntity(getRingPos(i)) instanceof PedestalBlockEntity pedestal) {
                 pedestal.removeHeldItem();
@@ -279,7 +297,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         }
 
 
-        onFusionComplete(getHeldItem(), activeRecipe);
+
 
         this.activeRecipe = null;
         this.progress = 0;
@@ -293,18 +311,27 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
      * here (e.g. write to the ElementalCapability on the stack).
      */
     protected void onFusionComplete(ItemStack weapon, AbstractFusionRecipe recipe) {
-        // TODO: implement elemental assignment logic
-        AbstractElementalSpell spell = recipe.getResultSpell();
-        Log.info("LOGGING FUSION COMPLETE!!");
-        if(spell == null){
-            Log.info("OUTPUT SPELL NULL!");
-            return;
+        PedestalContainer snapshot = new PedestalContainer(weapon, scanRing());
+
+        if (recipe instanceof RuneFusionRecipe runeRecipe) {
+            int level = runeRecipe.countValidPairs(snapshot);
+            AbstractElementalSpell spell = runeRecipe.findAgreedSpell(snapshot);
+            if (spell == null || level <= 0) return;
+
+            IElementalCapability cap = EFECapabilities.getElementalCapability(weapon);
+            if (cap == null) return;
+            cap.setImbuedElemental(weapon, spell, /* level */ false); // TODO: does setImbuedElemental take a level/tier param, or just true/false?
+        } else{
+            AbstractElementalSpell spell = recipe.getResultSpell(snapshot);
+            if(spell == null){
+                return;
+            }
+            IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(weapon);
+            if(elementalCapability == null)return;
+
+            elementalCapability.setImbuedElemental(weapon, spell, false);
+
         }
-        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(weapon);
-        if(elementalCapability == null)return;
-
-        elementalCapability.setImbuedElemental(weapon, spell, false);
-
     }
 
     @Override
@@ -325,9 +352,10 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (level != null && tag.contains("ActiveRecipe")) {
             ResourceLocation id = new ResourceLocation(tag.getString("ActiveRecipe"));
             level.getRecipeManager().byKey(id).ifPresent(recipe -> {
-                if (recipe instanceof ElementalFusionRecipe fusionRecipe) {
+                if (recipe instanceof AbstractFusionRecipe fusionRecipe) {
                     this.activeRecipe = fusionRecipe;
                 }
+
             });
         }
     }

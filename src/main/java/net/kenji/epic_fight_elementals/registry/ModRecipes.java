@@ -21,12 +21,12 @@ public class ModRecipes {
     public static final RegistryObject<RecipeSerializer<ElementFusionRecipe>> ELEMENT_FUSION_SERIALIZER =
             SERIAlSIZERS.register("element_fusion", () -> ElementFusionRecipe.Serializer.INSTANCE);
 
-    public static final RegistryObject<RecipeSerializer<RuneFusionRecipe>> RUNE_FUSION_SERIALIZER =
-            SERIAlSIZERS.register("rune_fusion", RuneFusionRecipeSerializer::new);
 
     public static final RegistryObject<RecipeSerializer<ElementalFusionRecipe>> ELEMENTAL_FUSION_SERIALIZER =
             SERIAlSIZERS.register("elemental_fusion", ElementalFusionRecipeSerializer::new);
 
+    public static final RegistryObject<RecipeSerializer<RuneFusionRecipe>> RUNE_FUSION_SERIALIZER =
+            SERIAlSIZERS.register("rune_fusion", RuneFusionRecipeSerializer::new);
     public static final RegistryObject<RecipeType<RuneFusionRecipe>> RUNE_FUSION_TYPE =
             TYPES.register("rune_fusion", () -> new RecipeType<RuneFusionRecipe>() {
                 @Override

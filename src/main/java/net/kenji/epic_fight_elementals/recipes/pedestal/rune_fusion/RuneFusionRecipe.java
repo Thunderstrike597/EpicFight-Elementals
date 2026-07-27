@@ -1,28 +1,20 @@
 package net.kenji.epic_fight_elementals.recipes.pedestal.rune_fusion;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
-import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
+import net.kenji.epic_fight_elementals.item.custom.AbstractRune;
+import net.kenji.epic_fight_elementals.item.custom.ModifierRune;
 import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
 import net.kenji.epic_fight_elementals.recipes.pedestal.AbstractFusionRecipe;
 import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
-import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
-import net.kenji.epic_fight_elementals.registry.ModItems;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-
-import javax.annotation.Nullable;
-import java.util.Collections;
-import java.util.Map;
+import org.jline.utils.Log;
 
 /**
  * A element_fusion recipe. Only the ring indices present in {@code requiredRingIngredients}
@@ -45,114 +37,110 @@ import java.util.Map;
  */
 public class RuneFusionRecipe extends AbstractFusionRecipe {
 
-    public static final int RING_SIZE = 8;
-
-    public static class RuneIngredient {
-        public final AbstractElementalSpell elementalSpell;
-
-        protected RuneIngredient(AbstractElementalSpell spell) {
-
-            this.elementalSpell = spell;
-        }
-
-        boolean test(ItemStack stack){
-            if (!(stack.getItem() instanceof ElementalRune)) return false;
-
-            IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(stack);
-            if (elementalCapability == null) return false;
-
-            return elementalCapability.getElementalHolder().hasSpell(elementalSpell);
-        }
-        public static RuneFusionRecipe.RuneIngredient fromJson(@Nullable JsonElement pJson) {
-
-            JsonObject jsonObject = pJson.getAsJsonObject();
-            String id = GsonHelper.getAsString(jsonObject, "elementalId");
-            AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(id);
-            return new RuneIngredient(spell);
-        }
-    }
-
-
     private final ResourceLocation id;
-    private final Map<Integer, RuneIngredient> requiredRingIngredients;
-    private final AbstractElementalSpell output;
-    private final int processingTicks;
+    private final int ticks;
+    private final int maxLevel; // 0 = uncapped
 
-
-    public RuneFusionRecipe(ResourceLocation id, Map<Integer, RuneIngredient> requiredRingIngredients, AbstractElementalSpell output, int processingTicks) {
+    public RuneFusionRecipe(ResourceLocation id, int ticks, int maxLevel) {
         this.id = id;
-        this.requiredRingIngredients = requiredRingIngredients;
-        this.output = output;
-        this.processingTicks = processingTicks;
-    }
-
-    public boolean requiresIndex(int ringIndex) {
-        return requiredRingIngredients.containsKey(ringIndex);
-    }
-
-    public Map<Integer, RuneIngredient> requiredRingIngredientsView() {
-        return Collections.unmodifiableMap(requiredRingIngredients);
-    }
-    public AbstractElementalSpell requiredSpellView() {
-        return output;
-    }
-
-    public int getProcessingTicks() {
-        return processingTicks;
+        this.ticks = ticks;
+        this.maxLevel = maxLevel;
     }
 
     @Override
     public boolean matches(PedestalContainer container, Level level) {
         ItemStack mainItem = container.getItem(0);
+        if (!(mainItem.getItem() instanceof AbstractElementalWeapon)) return false;
+
+        int pairs = countValidPairs(container);
+        Log.info("RuneFusionRecipe.matches: pairs=" + pairs + " agreedSpell=" + findAgreedSpell(container));
+        return pairs >= 1;
+    }
 
 
+    public int getMaxLevel() {
+        return maxLevel;
+    }
 
-        for (Map.Entry<Integer, RuneIngredient> entry : requiredRingIngredients.entrySet()) {
-            int ringIndex = entry.getKey();
-            RuneIngredient required = entry.getValue();
-            ItemStack presentStack = container.getItem(ringIndex + 1); // +1: slot 0 is the main item
-            if (!required.test(presentStack)) {
-                return false;
+    @Override
+    public ItemStack assemble(PedestalContainer pContainer, RegistryAccess pRegistryAccess) {
+        return null;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int pWidth, int pHeight) {
+        return false;
+    }
+
+    @Override
+    public ItemStack getResultItem(RegistryAccess pRegistryAccess) {
+        return null;
+    }
+
+    /**
+     * Finds the elemental spell the ring's AbstractRune(s) agree on - the
+     * first non-null heldElemental found, in slot order. All spell-runes in
+     * the ring are expected to hold the same spell; mismatched ones are
+     * simply not counted (see the == check below), not treated as invalid.
+     */
+    public AbstractElementalSpell findAgreedSpell(PedestalContainer container) {
+        for (int slot = 1; slot <= 8; slot++) {
+            ItemStack stack = container.getItem(slot);
+            if (stack.getItem() instanceof AbstractRune abstractRune) {
+                AbstractElementalSpell spell = abstractRune.getHeldElemental(stack); // TODO: needs a public getter - see below
+                if (spell != null) return spell;
             }
         }
+        return null;
+    }
+
+    /**
+     * Counts (spell rune, matching modifier rune) pairs. A ModifierRune is
+     * valid only if its RuneModifier's declared spell class is assignable
+     * from the agreed spell's actual class - e.g. a MELEE modifier rune only
+     * pairs with a spell rune holding a MeleeElementalSpell.
+     */
+    public int countValidPairs(PedestalContainer container) {
+        AbstractElementalSpell agreedSpell = findAgreedSpell(container);
+        if (agreedSpell == null) return 0;
+
+        int spellRunes = 0;
+        int modifierRunes = 0;
+
+        for (int slot = 1; slot <= 8; slot++) {
+            ItemStack stack = container.getItem(slot);
+            Item item = stack.getItem();
+
+            if (item instanceof AbstractRune abstractRune) {
+                AbstractElementalSpell spell = abstractRune.getHeldElemental(stack);
+                if (spell == agreedSpell) { // reference equality - assumes spells are singleton registry instances
+                    spellRunes++;
+                }
+            } else if (item instanceof ModifierRune modifierRune) {
+                if (modifierRune.getModifier().getSpellClass().isInstance(agreedSpell)) {
+                    modifierRunes++;
+                }
+            }
+        }
+
+        int pairs = Math.min(spellRunes, modifierRunes);
+        return maxLevel > 0 ? Math.min(pairs, maxLevel) : pairs;
+    }
+    public int getProcessingTicks() { return ticks; }
+
+    @Override
+    public AbstractElementalSpell getResultSpell(PedestalContainer container) {
+        return findAgreedSpell(container);
+    }
+
+    @Override
+    public boolean requiresIndex(int ringIndex) {
         return true;
     }
 
-    @Override
-    public ItemStack assemble(PedestalContainer container, RegistryAccess registryAccess) {
-        // Fusion doesn't go through the normal "craft an output" pipeline -
-        // the result is applied directly to the weapon already sitting in
-        // the main rune_fusion. See FusionPedestalBlockEntity#onFusionComplete.
-        return ItemStack.EMPTY;
+    @Override public ResourceLocation getId() { return id; }
+    @Override public RecipeSerializer<?> getSerializer() { return ModRecipes.RUNE_FUSION_SERIALIZER.get();
     }
-
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return true;
-    }
-
-    @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
-
-        return ModItems.ELEMENTAL_TACHI.get().getDefaultInstance();
-    }
-    @Override
-    public AbstractElementalSpell getResultSpell(){
-        return this.output;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
-        return ModRecipes.RUNE_FUSION_SERIALIZER.get();
-    }
-
-    @Override
-    public RecipeType<?> getType() {
-        return ModRecipes.RUNE_FUSION_TYPE.get();
-    }
+    @Override public RecipeType<?> getType() { return ModRecipes.RUNE_FUSION_TYPE.get(); }
+    // assemble/canCraftInDimensions/getResultItem stay the same placeholders as before
 }

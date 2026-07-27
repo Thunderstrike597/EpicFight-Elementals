@@ -99,11 +99,11 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
 
         return ModItems.ELEMENTAL_RUNE.get().getDefaultInstance();
     }
+
     @Override
-    public AbstractElementalSpell getResultSpell(){
+    public AbstractElementalSpell getResultSpell(PedestalContainer container) {
         return this.output;
     }
-
     @Override
     public ResourceLocation getId() {
         return id;
