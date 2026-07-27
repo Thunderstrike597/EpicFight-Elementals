@@ -2,7 +2,7 @@ package net.kenji.epic_fight_elementals.api;
 
 import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
-import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
+import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
@@ -30,11 +30,14 @@ public class ElementalSpellHolder {
     }
 
     public String getElementalSpellNameOrEmpty(AbstractElementalSpell spell){
-      return spell != null ? spell.getElementalName() : "";
+      return spell != null ? spell.getElementalId() : "";
     }
     public int getElementId(){
         if(elementType == null)return ElementTypes.NONE.universalOrdinal();
         return elementType.universalOrdinal();
+    }
+    public boolean isElemental(){
+        return elementType != null && elementType != ElementTypes.NONE;
     }
 
     public void writeToBuf(ClientSyncElementalPacket packet, FriendlyByteBuf buf){
@@ -89,26 +92,26 @@ public class ElementalSpellHolder {
     public SpellSetResult setImbuedElemental(@Nullable AbstractElementalSpell elemental, boolean force) {
         if(elemental != null) {
             if((strikeSpell == null && rangedSpell == null) || (elementType == null || elementType == ElementTypes.NONE)){
-                this.elementType = elemental.elementalProperties.elementTypes;;
+                this.elementType = elemental.elementalProperties.elementType;;
             }
 
             if(elemental instanceof MeleeElementalSpell meleeElementalSpell){
-                if(meleeElementalSpell.elementalProperties.elementTypes == elementType || force) {
+                if(meleeElementalSpell.elementalProperties.elementType == elementType || force) {
                     strikeSpell = meleeElementalSpell;
-                    elementType = meleeElementalSpell.elementalProperties.elementTypes;
+                    elementType = meleeElementalSpell.elementalProperties.elementType;
 
-                    if(rangedSpell != null && rangedSpell.elementalProperties.elementTypes != elementType){
+                    if(rangedSpell != null && rangedSpell.elementalProperties.elementType != elementType){
                         rangedSpell = null;
                     }
                     return SpellSetResult.SUCCESSFUL;
                 }
                 else return SpellSetResult.FAILED;
             }else if(elemental instanceof RangedElementalSpell rangedElementalSpell){
-                if(rangedElementalSpell.elementalProperties.elementTypes == elementType || force) {
+                if(rangedElementalSpell.elementalProperties.elementType == elementType || force) {
                     rangedSpell = rangedElementalSpell;
-                    elementType = rangedElementalSpell.elementalProperties.elementTypes;
+                    elementType = rangedElementalSpell.elementalProperties.elementType;
 
-                    if(strikeSpell != null && strikeSpell.elementalProperties.elementTypes != elementType){
+                    if(strikeSpell != null && strikeSpell.elementalProperties.elementType != elementType){
                         strikeSpell = null;
                     }
                     return SpellSetResult.SUCCESSFUL;
@@ -123,33 +126,33 @@ public class ElementalSpellHolder {
 
         AtomicReference<AbstractElementalSpell> spell = new AtomicReference<>();
         ElementalSpellRegistry.REGISTRY.get().getValues().forEach(s ->{
-            if(s.getElementalName().equals(spellId)){
+            if(s.getElementalId().equals(spellId)){
                 spell.set(s);
             }
         });
 
         if(spell.get() != null) {
             if((this.strikeSpell == null && this.rangedSpell == null) || elementType == null){
-                this.elementType = spell.get().elementalProperties.elementTypes;;
+                this.elementType = spell.get().elementalProperties.elementType;;
             }
 
             if(spell.get() instanceof MeleeElementalSpell meleeElementalSpell){
-                if(meleeElementalSpell.elementalProperties.elementTypes == elementType || force) {
+                if(meleeElementalSpell.elementalProperties.elementType == elementType || force) {
                     this.strikeSpell = meleeElementalSpell;
-                    elementType = meleeElementalSpell.elementalProperties.elementTypes;
+                    elementType = meleeElementalSpell.elementalProperties.elementType;
 
-                    if(rangedSpell != null && rangedSpell.elementalProperties.elementTypes != elementType){
+                    if(rangedSpell != null && rangedSpell.elementalProperties.elementType != elementType){
                         rangedSpell = null;
                     }
                     return SpellSetResult.SUCCESSFUL;
                 }
                 else return SpellSetResult.FAILED;
             }else if(spell.get() instanceof RangedElementalSpell rangedElementalSpell){
-                if(rangedElementalSpell.elementalProperties.elementTypes == elementType || force) {
+                if(rangedElementalSpell.elementalProperties.elementType == elementType || force) {
                     rangedSpell = rangedElementalSpell;
-                    elementType = rangedElementalSpell.elementalProperties.elementTypes;
+                    elementType = rangedElementalSpell.elementalProperties.elementType;
 
-                    if(this.strikeSpell != null && this.strikeSpell.elementalProperties.elementTypes != elementType){
+                    if(this.strikeSpell != null && this.strikeSpell.elementalProperties.elementType != elementType){
                         this.strikeSpell = null;
                     }
                     return SpellSetResult.SUCCESSFUL;

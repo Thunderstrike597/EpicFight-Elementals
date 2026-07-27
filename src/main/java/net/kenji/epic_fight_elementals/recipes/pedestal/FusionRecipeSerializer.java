@@ -1,7 +1,7 @@
 package net.kenji.epic_fight_elementals.recipes.pedestal;
 
 import com.google.gson.JsonObject;
-import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
+import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +21,7 @@ public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
         Map<Integer, Ingredient> ring = new HashMap<>();
         JsonObject ingredientsJson = GsonHelper.getAsJsonObject(json, "ingredients");
         String outputSpellName = GsonHelper.getAsString(json, "output");
+        boolean isRune = GsonHelper.getAsBoolean(json, "is_rune");
 
         for (String key : ingredientsJson.keySet()) {
             int index = Integer.parseInt(key);
@@ -31,7 +32,7 @@ public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
         }
 
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(outputSpellName);
-        return new FusionRecipe(id, ring, spell, ticks);
+        return new FusionRecipe(id, ring, spell, isRune, ticks);
     }
 
     @Override
@@ -44,7 +45,8 @@ public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
             ring.put(index, Ingredient.fromNetwork(buffer));
         }
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(buffer.readUtf());
-        return new FusionRecipe(id, ring, spell, ticks);
+        boolean isRune = buffer.readBoolean();
+        return new FusionRecipe(id, ring, spell, isRune, ticks);
     }
 
     @Override
@@ -57,6 +59,7 @@ public class FusionRecipeSerializer implements RecipeSerializer<FusionRecipe> {
             buffer.writeVarInt(entry.getKey());
             entry.getValue().toNetwork(buffer);
         }
-        buffer.writeUtf(spell.getElementalName());
+        buffer.writeUtf(spell.getElementalId());
+        buffer.writeBoolean(recipe.isRune());
     }
 }

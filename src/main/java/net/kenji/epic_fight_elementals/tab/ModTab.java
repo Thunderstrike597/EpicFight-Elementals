@@ -17,9 +17,9 @@ public class ModTab {
 
     public static final RegistryObject<CreativeModeTab> WOH_TAB = CREATIVE_MODE_TABS.register(EpicFightElementals.MODID, () -> CreativeModeTab.builder()
             .title(Component.translatable("creativetab.efe"))
-            .icon(() -> new ItemStack(ModItems.FIRE_TACHI.get()))
+            .icon(() -> new ItemStack(ModItems.ELEMENTAL_TACHI.get()))
             .displayItems((itemDisplayParameters, output) -> {
-                output.accept(ModItems.FIRE_TACHI.get());
+                output.accept(ModItems.ELEMENTAL_TACHI.get());
                 output.accept(ModBlocks.ELEMENT_FUSION_STATION.get());
                 output.accept(ModBlocks.PEDESTAL.get());
                 output.accept(ModBlocks.FUSION_PEDESTAL.get());

@@ -1,22 +1,35 @@
 package net.kenji.epic_fight_elementals.capabilities;
 
+import net.kenji.epic_fight_elementals.api.ElementType;
+import net.kenji.epic_fight_elementals.api.ElementalActionManager;
+import net.kenji.epic_fight_elementals.api.ElementalProperties;
 import net.kenji.epic_fight_elementals.api.ElementalSpellHolder;
 import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
+import net.kenji.epic_fight_elementals.api.enums.SpellAttackType;
 import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
-import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
+import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
+import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.network.ClientSyncElementalPacket;
+import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Optional;
 
 public class ElementalCapability implements IElementalCapability {
-
     private ElementalSpellHolder holder = new ElementalSpellHolder();
+    private ElementalActionManager actionManager = new ElementalActionManager(this);
 
     @Override
     public ElementalSpellHolder getElementalHolder() {
@@ -24,27 +37,95 @@ public class ElementalCapability implements IElementalCapability {
     }
 
     @Override
+    public ElementalActionManager getElementalActionManager() {
+        return actionManager;
+    }
+
+    @Override
     public SpellSetResult setImbuedElemental(ItemStack stack, @Nullable AbstractElementalSpell elemental, boolean force) {
         SpellSetResult result = holder.setImbuedElemental(elemental, force);
 
-        if(stack.getItem() instanceof AbstractElementalWeapon weapon){
-            weapon.updateElemental(holder, stack);
+        if(isItemValid(stack)){
+            this.updateElemental(stack);
         }
         return result;
     }
+    @Override
+    public boolean isItemValid(ItemStack stack){
+        Item item = stack.getItem();
+        return item instanceof AbstractElementalWeapon || item instanceof ElementalRune;
+    }
+    @Override
+    public void tickCapability(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
 
+        Optional<? extends AbstractElementalSpell> spell = getImbuedElemental(player.getMainHandItem(), SpellAttackType.MELEE);
+        Optional<? extends AbstractElementalSpell> rangedSpell = getImbuedElemental(player.getMainHandItem(), SpellAttackType.RANGED);
+
+        spell.ifPresent(abstractElementalSpell -> abstractElementalSpell.tick(player, stack));
+        rangedSpell.ifPresent(abstractElementalSpell -> abstractElementalSpell.tick(player, stack));
+        getElementalActionManager().tickAttackAnimation(player);
+
+    }
     @Override
     public SpellSetResult setImbuedElemental(ItemStack stack, @Nullable String spellId, boolean force) {
         SpellSetResult result = holder.setImbuedElemental(spellId, force);
 
-        if(stack.getItem() instanceof AbstractElementalWeapon weapon){
-            weapon.updateElemental(holder, stack);
+        if(isItemValid(stack)){
+            this.updateElemental(stack);
         }
-        return result;    }
+        return result;
+    }
+    @Override
+    public Optional<? extends AbstractElementalSpell> getImbuedElemental(ItemStack stack, SpellAttackType type) {
+        IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
+        if (elemental != null) {
+            return type == SpellAttackType.MELEE ? elemental.getElementalHolder().getStrikeSpell() :  elemental.getElementalHolder().getRangedSpell();
+        }
+        return Optional.empty();
+    }
+    @Override
+    public ElementalProperties getElementalProperties(ItemStack stack, SpellAttackType type) {
+        Optional<? extends AbstractElementalSpell> elemental = getImbuedElemental(stack, type);
+
+        return elemental.map(spell -> spell.elementalProperties).orElse(null);
+    }
+
+    public void addElementalTooltips(ItemTooltipEvent event){
+        if (!isWeaponElemental()) return;
+
+        List<Component> tooltip = event.getToolTip();
+        int index = 1; // right after the item name at index 0
+        Optional<ElementType> elementType = getElementalHolder().getElementType();
+        Optional<MeleeElementalSpell> strikeSpellHolder = getElementalHolder().getStrikeSpell();
+        Optional<RangedElementalSpell> rangedSpellHolder = getElementalHolder().getRangedSpell();
+
+        if (elementType.isPresent())
+            tooltip.add(index++, elementType.get().getFormattedDisplayName()); // e.g. colored "Fire" / "Frost"
+
+        if (strikeSpellHolder.isPresent()) {
+            tooltip.add(index++, strikeSpellHolder.get().getFormattedTooltipInfo());
+        }
+        if (rangedSpellHolder.isPresent()) {
+            tooltip.add(index++, rangedSpellHolder.get().getFormattedTooltipInfo());
+        }
+        tooltip.add(index, Component.literal("")); // blank spacer before the rest, apotheosis-style
+
+    }
+
+    @Override
+    public void updateElemental(ItemStack stack) {
+        EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack));
+    }
 
     @Override
     public void setHolder(ElementalSpellHolder holder) {
         this.holder = holder;
+    }
+
+    @Override
+    public boolean isWeaponElemental() {
+        return this.holder.isElemental();
     }
 
     @Override

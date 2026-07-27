@@ -1,7 +1,8 @@
 package net.kenji.epic_fight_elementals.recipes.pedestal;
 
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
+import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
 import net.kenji.epic_fight_elementals.registry.ModItems;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.RegistryAccess;
@@ -42,13 +43,15 @@ public class FusionRecipe implements Recipe<PedestalContainer> {
     private final ResourceLocation id;
     private final Map<Integer, Ingredient> requiredRingIngredients;
     private final AbstractElementalSpell output;
+    private final boolean isRune;
     private final int processingTicks;
 
-    public FusionRecipe(ResourceLocation id, Map<Integer, Ingredient> requiredRingIngredients, AbstractElementalSpell output, int processingTicks) {
+    public FusionRecipe(ResourceLocation id, Map<Integer, Ingredient> requiredRingIngredients, AbstractElementalSpell output, boolean isRune,int processingTicks) {
         this.id = id;
         this.requiredRingIngredients = requiredRingIngredients;
-        this.processingTicks = processingTicks;
         this.output = output;
+        this.isRune = isRune;
+        this.processingTicks = processingTicks;
     }
 
     public boolean requiresIndex(int ringIndex) {
@@ -61,6 +64,11 @@ public class FusionRecipe implements Recipe<PedestalContainer> {
     public AbstractElementalSpell requiredSpellView() {
         return output;
     }
+
+    public boolean isRune() {
+        return isRune;
+    }
+
     public int getProcessingTicks() {
         return processingTicks;
     }
@@ -68,8 +76,15 @@ public class FusionRecipe implements Recipe<PedestalContainer> {
     @Override
     public boolean matches(PedestalContainer container, Level level) {
         ItemStack mainItem = container.getItem(0);
-        if (!(mainItem.getItem() instanceof AbstractElementalWeapon)) {
-            return false;
+        if(!isRune) {
+            if (!(mainItem.getItem() instanceof AbstractElementalWeapon)) {
+                return false;
+            }
+        }
+        else {
+            if(!(mainItem.getItem() instanceof ElementalRune)){
+                return false;
+            }
         }
 
         for (Map.Entry<Integer, Ingredient> entry : requiredRingIngredients.entrySet()) {
@@ -98,7 +113,7 @@ public class FusionRecipe implements Recipe<PedestalContainer> {
 
     @Override
     public ItemStack getResultItem(RegistryAccess registryAccess) {
-        return ModItems.FIRE_TACHI.get().getDefaultInstance();
+        return ModItems.ELEMENTAL_TACHI.get().getDefaultInstance();
     }
     public AbstractElementalSpell getResultSpell(){
         return this.output;

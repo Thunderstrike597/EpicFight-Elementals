@@ -4,16 +4,18 @@ import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.magic.SpellSelectionManager;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import net.kenji.epic_fight_elementals.api.ElementalProperties;
-import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.api.ITranslatableProperty;
+import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.jline.utils.Log;
 
+import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class AbstractElementalSpell {
+public abstract class AbstractElementalSpell implements ITranslatableProperty {
     public final ElementalProperties elementalProperties;
     public Map<ItemStack, Integer> cooldownMap = new HashMap<>();
     public Map<ItemStack, Integer> castDurationMap = new HashMap<>();
@@ -24,14 +26,44 @@ public abstract class AbstractElementalSpell {
         elementalProperties = properties;
     }
 
-    public String getElementalName(){
+    public String getElementalId(){
         return elementalProperties.elementalName;
+    }
+
+    public Component getElementalDisplayName(){
+        return Component.translatable("" + getElementalId());
+    }
+
+    @Override
+    public String getTranslationKeyPre() {
+        return "efe.elementals.";
+    }
+
+    @Override
+    public String getTranslationKeyPost() {
+        return elementalProperties.elementalName;
+    }
+
+    @Override
+    public String getTranslationKey() {
+        return "efe.elementals." + elementalProperties.elementalName;
+    }
+
+    public ElementalProperties getElementalProperties() {
+        return elementalProperties;
     }
 
     public int getFullCooldown(ElementalProperties elementalProperties){
         if(elementalProperties == null)return 0;
         return (int)elementalProperties.castCooldownS * 20;
     }
+
+    public Component getFormattedTooltipInfo(){
+        Color color = this.elementalProperties.elementType.getTooltipColor();
+
+        return Component.literal(this.elementalProperties.weaponSpell.get().getSpellName().formatted(color));
+    }
+
 
     public int getSpellCooldown(ItemStack itemStack){
         return cooldownMap.getOrDefault(itemStack, 0);

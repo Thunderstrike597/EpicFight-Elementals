@@ -4,7 +4,6 @@ import net.kenji.epic_fight_elementals.blocks.custom.FusionPedestalBlock;
 import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
 import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.kenji.epic_fight_elementals.recipes.pedestal.FusionRecipe;
 import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
 import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
@@ -14,6 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -37,7 +38,9 @@ import java.util.Arrays;
 public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
 
     public static final int RING_SIZE = 8;
+    public static final int MAX_SOUND_TICK = 20;
     private int particleAnimTick;
+    private int lastSoundTick;
     private boolean wasCraftingLastTick;
 
     /** How far out (in blocks) the spiral starts. Matches your cardinal ring distance - tweak freely. */
@@ -139,7 +142,9 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (level == null || level.isClientSide || crafting) {
             return;
         }
-        if (!(getHeldItem().getItem() instanceof AbstractElementalWeapon)) {
+        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(getHeldItem());
+
+        if (elementalCapability == null || !elementalCapability.isItemValid(getHeldItem())) {
             return;
         }
         FusionRecipe recipe = findMatchingRecipe(scanRing());
@@ -178,7 +183,9 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         be.serverTick(level);
         if (be.progress >= be.activeRecipe.getProcessingTicks()) {
             be.completeFusion();
+            level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS);
             be.particleAnimTick = 0;
+            be.lastSoundTick = 0;
         }
     }
 
@@ -193,16 +200,31 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
             particleAnimTick = 0; // fresh craft just started (or we just loaded in mid-craft)
         }
         wasCraftingLastTick = true;
-        if(level instanceof ServerLevel serverLevel)
+        if(level instanceof ServerLevel serverLevel) {
             spawnSpiralParticle(serverLevel, particleAnimTick, activeRecipe.getProcessingTicks(), activeRecipe);
+            playFusionSounds(serverLevel, activeRecipe);
+        }
         particleAnimTick++;
+    }
+
+    public void playFusionSounds(ServerLevel serverLevel, FusionRecipe recipe){
+        AbstractElementalSpell spell = activeRecipe.getResultSpell();
+
+        if(spell == null) return;
+
+
+        lastSoundTick--;
+        if(lastSoundTick > 0)return;
+
+        serverLevel.playSound(null, this.getBlockPos(), spell.elementalProperties.elementType.getSound(), SoundSource.BLOCKS);
+        lastSoundTick = MAX_SOUND_TICK;
     }
 
     private void spawnSpiralParticle(ServerLevel serverLevel, int tickIndex, int totalTicks, FusionRecipe activeRecipe) {
         if (serverLevel == null || totalTicks <= 0) {
             return;
         }
-        Log.info("Ticking Particles");
+
         AbstractElementalSpell spell = activeRecipe.getResultSpell();
 
         if(spell == null) return;
@@ -223,7 +245,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         double x = centerX + radius * Math.sin(angleRad);
         double z = centerZ - radius * Math.cos(angleRad);
 
-        serverLevel.sendParticles(spell.elementalProperties.elementTypes.getParticleType(), x, centerY, z, 1, 0.0, 0.0, 0.0, 0);
+        serverLevel.sendParticles(spell.elementalProperties.elementType.getParticleType(), x, centerY, z, 1, 0.0, 0.0, 0.0, 0);
     }
 
     private void completeFusion() {

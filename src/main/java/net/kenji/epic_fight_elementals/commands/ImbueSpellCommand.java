@@ -7,9 +7,10 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.logging.LogUtils;
-import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
+import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
+import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
+import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.AbstractElementalWeapon;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -35,7 +36,7 @@ public class ImbueSpellCommand {
                 .then(Commands.argument("entity", EntityArgument.entity())
                         .then(Commands.argument("spellId", StringArgumentType.string()).suggests((ctx, builder) -> {
                                             ElementalSpellRegistry.REGISTRY.get().getValues().forEach((s) -> {
-                                                builder.suggest(s.getElementalName());
+                                                builder.suggest(s.getElementalId());
                                             });
                                             return builder.buildFuture();
                                         })
@@ -50,7 +51,7 @@ public class ImbueSpellCommand {
                                                             boolean forceImbue = BoolArgumentType.getBool(ctx, "forceImbue");
                                                             AtomicReference<AbstractElementalSpell> spell = new AtomicReference<>();
                                                             ElementalSpellRegistry.REGISTRY.get().getValues().forEach((e) -> {
-                                                                if (e.getElementalName().equals(id)) {
+                                                                if (e.getElementalId().equals(id)) {
                                                                     spell.set(e);
                                                                 }
                                                             });
@@ -69,9 +70,10 @@ public class ImbueSpellCommand {
         try {
             if (entity instanceof ServerPlayer serverPlayer) {
                 ItemStack stack = serverPlayer.getMainHandItem();
-                if (stack.getItem() instanceof AbstractElementalWeapon weapon) {
+                IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(stack);
+                if (elementalCapability != null && elementalCapability.isItemValid(stack)) {
                     context.getSource().sendSuccess(() -> Component.literal("Successfully Imbued Elemental Spell Id: " + spell), true);
-                    weapon.imbueElementOnItem(stack, spell, force);
+                    elementalCapability.setImbuedElemental(stack, spell, force);
                     return 1;
                 } else {
                     context.getSource().sendFailure(Component.literal("Unable to Imbue Element! Weapon Not An Elemental Weapon!" + spell));

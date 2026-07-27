@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 public class EFEWeaponCapabilityPresets {
 
-    public static final Function<Item, CapabilityItem.Builder> FIRE_TACHI = (item) -> {
+    public static final Function<Item, CapabilityItem.Builder> ELEMENTAL_TACHI = (item) -> {
         WeaponCapability.Builder builder = WeaponCapability.builder()
                 .category(CapabilityItem.WeaponCategories.TACHI)
                 .styleProvider((playerPatch) -> {

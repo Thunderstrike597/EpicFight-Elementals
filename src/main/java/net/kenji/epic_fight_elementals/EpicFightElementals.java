@@ -5,7 +5,7 @@ import net.kenji.epic_fight_elementals.client.render.block.SwordPedistoolRendere
 import net.kenji.epic_fight_elementals.client.screen.ElementFusionScreen;
 import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
-import net.kenji.epic_fight_elementals.gameasset.spells.ElementalSpellRegistry;
+import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
 import net.kenji.epic_fight_elementals.registry.*;
 import net.kenji.epic_fight_elementals.tab.ModTab;
@@ -61,7 +61,7 @@ public class EpicFightElementals {
 
     }
     public static void RegisterWeaponType(WeaponCapabilityPresetRegistryEvent event) {
-        event.getTypeEntry().put(new ResourceLocation(MODID, "fire_tachi"), EFEWeaponCapabilityPresets.FIRE_TACHI);
+        event.getTypeEntry().put(new ResourceLocation(MODID, "elemental_tachi"), EFEWeaponCapabilityPresets.ELEMENTAL_TACHI);
     }
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(EFEPacketHandler::register);

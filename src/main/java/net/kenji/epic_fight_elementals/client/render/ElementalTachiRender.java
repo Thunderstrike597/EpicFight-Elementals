@@ -35,7 +35,7 @@ public class ElementalTachiRender extends RenderItemBase {
         if (jsonElement.getAsJsonObject().has("sheathed_renderer")) {
             this.bladeStack = new ItemStack((ItemLike) Objects.requireNonNull((Item) ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(jsonElement.getAsJsonObject().get("sheathed_renderer").getAsString()))));
         }else {
-            this.bladeStack = new ItemStack((ItemLike) ModItems.FIRE_TACHI.get());
+            this.bladeStack = new ItemStack((ItemLike) ModItems.ELEMENTAL_TACHI.get());
         }
 
     }

@@ -1,6 +1,7 @@
 {
   "type": "efe:fusion",
-  "ticks": 100,
+  "ticks": 160,
+  "is_rune": false,
   "ingredients": {
     "0": {
       "item": "minecraft:fire_charge"

@@ -1,6 +1,6 @@
 {
   "renderer": "efe:sheathed_render",
-  "sheathed_render": "efe:fire_tachi",
+  "sheathed_render": "efe:elemental_tachi",
 
   "trail": {
     "color": [150, 150, 150],

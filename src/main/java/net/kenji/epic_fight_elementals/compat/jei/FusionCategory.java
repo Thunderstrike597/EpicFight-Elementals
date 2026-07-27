@@ -58,9 +58,6 @@ public class FusionCategory implements IRecipeCategory<FusionRecipe> {
 
         this.background = helper.createDrawable(TEXTURE, 0, 0 , 256 / 2, 256 / 2);
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(ModBlocks.FUSION_PEDESTAL.get()));
-        //this.arrow = helper.createDrawable(ARROW, 176,0, 7, 26);
-
-
     }
 
     @Override
@@ -101,7 +98,7 @@ public class FusionCategory implements IRecipeCategory<FusionRecipe> {
         };
 
         builder.addSlot(RecipeIngredientRole.INPUT, 58, 40)
-                .addItemStack(ModItems.FIRE_TACHI.get().getDefaultInstance())
+                .addItemStack(ModItems.ELEMENTAL_TACHI.get().getDefaultInstance())
                 .setCustomRenderer(VanillaTypes.ITEM_STACK, RING_RENDERER);
 
         Map<Integer, Ingredient> required = recipe.requiredRingIngredientsView();
@@ -114,7 +111,7 @@ public class FusionCategory implements IRecipeCategory<FusionRecipe> {
         }
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 117, 20)
-                .addItemStack(ModItems.FIRE_TACHI.get().getDefaultInstance())
+                .addItemStack(ModItems.ELEMENTAL_TACHI.get().getDefaultInstance())
                 .setCustomRenderer(VanillaTypes.ITEM_STACK, RING_RENDERER);
     }
 
