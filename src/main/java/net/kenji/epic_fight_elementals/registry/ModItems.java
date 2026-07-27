@@ -13,9 +13,9 @@ import net.minecraftforge.registries.RegistryObject;
 public class ModItems {
     public static DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, EpicFightElementals.MODID);
 
-    public static final RegistryObject<Item> ELEMENTAL_TACHI = ITEMS.register("elemental_tachi", () -> new AbstractElementalWeapon(Tiers.DIAMOND, new Item.Properties()));
-    public static final RegistryObject<Item> ELEMENTAL_RUNE = ITEMS.register("elemental_rune", () -> new ElementalRune(new Item.Properties().stacksTo(16)));
-    public static final RegistryObject<Item> REBIRTH_RUNE = ITEMS.register("rebirth_rune", () -> new ElementalRune(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> ELEMENTAL_TACHI = ITEMS.register("elemental_tachi", () -> new AbstractElementalWeapon("Elemental Tachi", Tiers.DIAMOND, new Item.Properties()));
+    public static final RegistryObject<Item> ELEMENTAL_RUNE = ITEMS.register("elemental_rune", () -> new ElementalRune("Elemental Rune", new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> REBIRTH_RUNE = ITEMS.register("rebirth_rune", () -> new ElementalRune("Rebirth Rune", new Item.Properties().stacksTo(16)));
 
 
     public static void register(IEventBus eventBus){

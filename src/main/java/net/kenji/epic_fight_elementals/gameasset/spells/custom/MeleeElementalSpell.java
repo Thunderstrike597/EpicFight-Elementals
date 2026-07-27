@@ -31,4 +31,5 @@ public class MeleeElementalSpell extends AbstractElementalSpell {
         return null;
     }
 
+
 }

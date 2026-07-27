@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 
 public class ElementalRune extends Item implements ITranslatableItem {
     private final String displayName;
-    public ElementalRune(Properties pProperties, String displayName) {
+    public ElementalRune(String displayName, Properties pProperties) {
         super(pProperties);
         this.displayName = displayName;
     }
