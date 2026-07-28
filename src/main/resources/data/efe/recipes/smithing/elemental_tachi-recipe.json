@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "epicfight:diamond_tachi"
+  },
+  "addition": {
+    "item": "efe:elemental_heart"
+  },
+  "result": {
+    "item": "efe:elemental_tachi"
+  }
+}
