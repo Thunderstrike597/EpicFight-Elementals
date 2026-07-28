@@ -29,6 +29,8 @@ public class ModTab {
                 output.accept(ModItems.RANGED_RUNE.get());
 
                 output.accept(ModItems.ELEMENTAL_HEART.get());
+                output.accept(ModItems.ELEMENTAL_KNIFE.get());
+                output.accept(ModItems.ELEMENTAL_ARROW.get());
            })
             .build());
 

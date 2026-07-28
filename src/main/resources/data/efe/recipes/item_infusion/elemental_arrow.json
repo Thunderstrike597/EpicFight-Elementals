@@ -1,6 +1,7 @@
 {
   "type": "efe:item_infusion",
   "ticks": 200,
+  "input": "minecraft:air",
   "ingredients": {
     "0": {
       "item": "efe:elemental_heart"
@@ -15,6 +16,6 @@
       "item": "minecraft:arrow"
     }
   },
-  "output": "efe:component_elemental_arrow",
+  "output": "efe:elemental_arrow",
   "count": 3
 }

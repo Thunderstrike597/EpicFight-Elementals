@@ -16,7 +16,7 @@ import java.awt.*;
 import java.util.function.Supplier;
 
 public enum ElementTypes implements ElementType {
-    NONE("NONE", ResourceLocation.fromNamespaceAndPath("efn", "textures/trail/broad_blade.png"), ParticleTypes.SMOKE, () -> SoundEvents.EMPTY, Color.darkGray.getRGB()),
+    NONE("NONE", ResourceLocation.fromNamespaceAndPath("efn", "textures/trail/broad_blade.png"), ParticleTypes.ENCHANT, () -> SoundEvents.ENCHANTMENT_TABLE_USE, Color.darkGray.getRGB()),
     FIRE("Fire", ResourceLocation.fromNamespaceAndPath(EpicFightElementals.MODID, "textures/trail/fire_long.png"), ParticleTypes.FLAME, () -> SoundRegistry.FIRE_CAST.get(), Color.ORANGE.getRGB()),
     ICE("Ice", ResourceLocation.fromNamespaceAndPath(EFN.MODID, "textures/trail/power7.png"), ParticleTypes.SNOWFLAKE,() -> SoundRegistry.ICE_CAST.get(), Color.CYAN.getRGB()),
     LIGHTNING("Lightning", ResourceLocation.fromNamespaceAndPath(EFN.MODID, "textures/trail/hf1.png"), ParticleTypes.ELECTRIC_SPARK,() -> SoundRegistry.LIGHTNING_WOOSH_01.get(), Color.BLUE.getRGB());

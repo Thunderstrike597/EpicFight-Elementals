@@ -9,6 +9,7 @@ import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -39,16 +40,19 @@ import java.util.Map;
 public class ItemInfusionRecipe extends AbstractFusionRecipe {
 
     public static final int RING_SIZE = 8;
-
+    private final ItemStack inputItem;
     private final Map<Integer, Ingredient> requiredRingIngredients;
     private final ItemStack output;
 
 
-    public ItemInfusionRecipe(ResourceLocation id, Map<Integer, Ingredient> requiredRingIngredients, ItemStack output, int processingTicks) {
+    public ItemInfusionRecipe(ResourceLocation id, ItemStack mainItem, Map<Integer, Ingredient> requiredRingIngredients, ItemStack output, int processingTicks) {
         super(id, processingTicks);
+        this.inputItem = mainItem;
         this.requiredRingIngredients = requiredRingIngredients;
         this.output = output;
     }
+
+
     @Override
     public boolean requiresIndex(int ringIndex) {
         return requiredRingIngredients.containsKey(ringIndex);
@@ -63,9 +67,15 @@ public class ItemInfusionRecipe extends AbstractFusionRecipe {
     public ItemStack outputStackView() {
         return output;
     }
+    public ItemStack inputStackView() {
+        return inputItem;
+    }
     @Override
     public boolean matches(PedestalContainer container, Level level) {
         ItemStack mainItem = container.getItem(0);
+        if((mainItem != inputItem && inputItem.getItem() != Items.AIR) || (!mainItem.isEmpty() && inputItem.getItem() == Items.AIR)) {
+            return false;
+        }
 
         for (Map.Entry<Integer, Ingredient> entry : requiredRingIngredients.entrySet()) {
             int ringIndex = entry.getKey();
@@ -92,7 +102,7 @@ public class ItemInfusionRecipe extends AbstractFusionRecipe {
     @Override
     public void onCompleteFusion(ItemStack stack, FusionPedestalBlockEntity entity) {
         ItemStack resultStack = this.getResultItem(entity.getLevel().registryAccess());
-        if(stack.isEmpty()){
+        if(resultStack.isEmpty()){
             return;
         }
         entity.setHeldItem(resultStack);
@@ -104,11 +114,11 @@ public class ItemInfusionRecipe extends AbstractFusionRecipe {
     }
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return ModRecipes.RUNE_FUSION_SERIALIZER.get();
+        return ModRecipes.ITEM_INFUSION_SERIALIZER.get();
     }
 
     @Override
     public RecipeType<?> getType() {
-        return ModRecipes.RUNE_FUSION_TYPE.get();
+        return ModRecipes.ITEM_INFUSION_TYPE.get();
     }
 }

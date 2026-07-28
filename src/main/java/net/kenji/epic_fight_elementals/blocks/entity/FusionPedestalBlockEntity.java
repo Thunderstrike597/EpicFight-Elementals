@@ -1,5 +1,6 @@
 package net.kenji.epic_fight_elementals.blocks.entity;
 
+import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.blocks.custom.FusionPedestalBlock;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.item.custom.BlankRune;
@@ -10,9 +11,11 @@ import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -21,6 +24,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jline.utils.Log;
 
 import java.util.Arrays;
 
@@ -143,6 +147,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
             return;
         }
         AbstractFusionRecipe recipe = findMatchingRecipe(scanRing());
+        Log.info("Getting Recipe: " + recipe);
         if (recipe == null) {
             return;
         }
@@ -175,7 +180,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
                     .findFirst()
                     .orElse(null);
         }
-        else if(!getHeldItem().isEmpty()) {
+        else {
             return level.getRecipeManager()
                     .getAllRecipesFor(ModRecipes.ITEM_INFUSION_TYPE.get())
                     .stream()
@@ -183,7 +188,6 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
                     .findFirst()
                     .orElse(null);
         }
-        return null;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FusionPedestalBlockEntity be) {
@@ -227,14 +231,17 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         PedestalContainer snapshot = new PedestalContainer(getHeldItem(), scanRing());
 
         AbstractElementalSpell spell = activeRecipe.getResultSpell(snapshot);
-
-        if(spell == null) return;
-
-
+        SoundEvent sound = null;
+        if(spell == null) {
+            sound = ElementTypes.NONE.getSound();
+        }
+        else{
+            sound = spell.elementalProperties.elementType.getSound();
+        }
         lastSoundTick--;
         if(lastSoundTick > 0)return;
 
-        serverLevel.playSound(null, this.getBlockPos(), spell.elementalProperties.elementType.getSound(), SoundSource.BLOCKS);
+        serverLevel.playSound(null, this.getBlockPos(), sound, SoundSource.BLOCKS);
         lastSoundTick = MAX_SOUND_TICK;
     }
 
@@ -245,8 +252,13 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         PedestalContainer snapshot = new PedestalContainer(getHeldItem(), scanRing());
 
         AbstractElementalSpell spell = activeRecipe.getResultSpell(snapshot);
-
-        if(spell == null) return;
+        SimpleParticleType particle = null;
+        if(spell == null) {
+            particle = ElementTypes.NONE.getParticleType();
+        }
+        else{
+            particle = spell.elementalProperties.elementType.getParticleType();
+        }
         // Per-tick angular step scales inversely with the recipe's tick count -
         // a fast recipe advances further around the circle each tick (feels
         // "quicker"), a slow recipe advances less per tick (feels "gradual") -
@@ -264,7 +276,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         double x = centerX + radius * Math.sin(angleRad);
         double z = centerZ - radius * Math.cos(angleRad);
 
-        serverLevel.sendParticles(spell.elementalProperties.elementType.getParticleType(), x, centerY, z, 1, 0.0, 0.0, 0.0, 0);
+        serverLevel.sendParticles(particle, x, centerY, z, 1, 0.0, 0.0, 0.0, 0);
     }
 
     private void completeFusion() {

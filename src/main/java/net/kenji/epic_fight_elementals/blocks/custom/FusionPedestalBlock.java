@@ -79,10 +79,7 @@ public class FusionPedestalBlock extends BaseEntityBlock {
 
         ItemStack handItem = player.getItemInHand(hand);
 
-        if (fusionPedestal.isEmpty()) {
-            if (handItem.isEmpty()) {
-                return InteractionResult.PASS;
-            }
+        if (fusionPedestal.isEmpty() && !handItem.isEmpty()) {
             fusionPedestal.setHeldItem(handItem.copyWithCount(1));
             handItem.shrink(1);
             return InteractionResult.CONSUME;

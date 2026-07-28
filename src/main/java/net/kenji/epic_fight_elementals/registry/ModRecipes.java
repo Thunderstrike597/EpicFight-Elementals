@@ -48,10 +48,10 @@ public class ModRecipes {
                 }
             });
     public static final RegistryObject<RecipeType<ItemInfusionRecipe>> ITEM_INFUSION_TYPE =
-            TYPES.register("item_fusion", () -> new RecipeType<ItemInfusionRecipe>() {
+            TYPES.register("item_infusion", () -> new RecipeType<ItemInfusionRecipe>() {
                 @Override
                 public String toString() {
-                    return "item_fusion";
+                    return "item_infusion";
                 }
             });
     public static void register(IEventBus eventBus) {

@@ -23,6 +23,18 @@ public class ItemInfusionRecipeSerializer implements RecipeSerializer<ItemInfusi
         int ticks = GsonHelper.getAsInt(json, "ticks");
 
         Map<Integer, Ingredient> ring = new HashMap<>();
+        String inputId = GsonHelper.getAsString(json, "input");
+        ItemStack inputItem;
+        if (inputId.equals("minecraft:air") || inputId.equals("minecraft:empty")) {
+            inputItem = ItemStack.EMPTY;
+        } else {
+            ResourceLocation itemId = new ResourceLocation(inputId);
+            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            if (item == null) {
+                throw new IllegalArgumentException("Unknown item for item_infusion input: " + inputId);
+            }
+            inputItem = new ItemStack(item);
+        }
         JsonObject ingredientsJson = GsonHelper.getAsJsonObject(json, "ingredients");
         String outputItemName = GsonHelper.getAsString(json, "output");
 
@@ -34,13 +46,12 @@ public class ItemInfusionRecipeSerializer implements RecipeSerializer<ItemInfusi
             ring.put(index, Ingredient.fromJson(ingredientsJson.get(key)));
         }
 
-        Item item = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(outputItemName));
-        ItemStack stack = ItemStack.EMPTY;
+        Item outputItem = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(outputItemName));
+        ItemStack outputStack = ItemStack.EMPTY;
+        if(outputItem != null)
+            outputStack = new ItemStack(outputItem);
 
-        if(item != null)
-            stack = new ItemStack(item);
-
-        return new ItemInfusionRecipe(id, ring, stack, ticks);
+        return new ItemInfusionRecipe(id, inputItem, ring, outputStack, ticks);
     }
 
     @Override
@@ -48,14 +59,15 @@ public class ItemInfusionRecipeSerializer implements RecipeSerializer<ItemInfusi
         int ticks = buffer.readVarInt();
         int count = buffer.readVarInt();
         Map<Integer, Ingredient> ring = new HashMap<>();
+        ItemStack inputStack = buffer.readItem();
         for (int i = 0; i < count; i++) {
             int index = buffer.readVarInt();
             ring.put(index, Ingredient.fromNetwork(buffer));
         }
-        ItemStack stack = buffer.readItem();
+        ItemStack outputStack = buffer.readItem();
 
 
-        return new ItemInfusionRecipe(id, ring, stack, ticks);
+        return new ItemInfusionRecipe(id, inputStack, ring, outputStack, ticks);
     }
 
     @Override
@@ -64,6 +76,7 @@ public class ItemInfusionRecipeSerializer implements RecipeSerializer<ItemInfusi
         Map<Integer, Ingredient> ring = recipe.requiredRingIngredientsView();
         ItemStack stack = recipe.outputStackView();
         buffer.writeVarInt(ring.size());
+        buffer.writeItemStack(recipe.inputStackView(), false);
         for (Map.Entry<Integer, Ingredient> entry : ring.entrySet()) {
             buffer.writeVarInt(entry.getKey());
             entry.getValue().toNetwork(buffer);

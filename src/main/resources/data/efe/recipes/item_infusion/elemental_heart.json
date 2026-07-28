@@ -1,6 +1,7 @@
 {
   "type": "efe:item_infusion",
   "ticks": 200,
+  "input": "minecraft:air",
   "ingredients": {
     "0": {
       "item": "minecraft:diamond"

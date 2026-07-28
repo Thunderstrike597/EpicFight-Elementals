@@ -1,18 +1,19 @@
 {
   "type": "efe:item_infusion",
   "ticks": 200,
+  "input": "minecraft:air",
   "ingredients": {
     "0": {
       "item": "efe:elemental_heart"
     },
     "1": {
-      "item": "epicfight:dagger"
+      "item": "epicfight:iron_dagger"
     },
     "7": {
-      "item": "epicfight:dagger"
+      "item": "epicfight:iron_dagger"
     },
     "4": {
-      "item": "epicfight:dagger"
+      "item": "epicfight:iron_dagger"
     }
   },
   "output": "efe:elemental_knife",
