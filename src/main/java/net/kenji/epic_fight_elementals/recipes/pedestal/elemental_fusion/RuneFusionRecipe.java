@@ -1,7 +1,13 @@
-package net.kenji.epic_fight_elementals.recipes.pedestal;
+package net.kenji.epic_fight_elementals.recipes.pedestal.elemental_fusion;
 
+import net.kenji.epic_fight_elementals.blocks.entity.FusionPedestalBlockEntity;
+import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
+import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
+import net.kenji.epic_fight_elementals.item.custom.BlankRune;
 import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.recipes.pedestal.AbstractFusionRecipe;
+import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
 import net.kenji.epic_fight_elementals.registry.ModItems;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.RegistryAccess;
@@ -34,21 +40,18 @@ import java.util.Map;
  * </pre>
  * (keys are ring indices 0-7, matching roman numerals I-VIII clockwise from north)
  */
-public class ElementalFusionRecipe extends AbstractFusionRecipe {
+public class RuneFusionRecipe extends AbstractFusionRecipe {
 
     public static final int RING_SIZE = 8;
 
-    private final ResourceLocation id;
     private final Map<Integer, Ingredient> requiredRingIngredients;
     private final AbstractElementalSpell output;
-    private final int processingTicks;
 
 
-    public ElementalFusionRecipe(ResourceLocation id, Map<Integer, Ingredient> requiredRingIngredients, AbstractElementalSpell output, int processingTicks) {
-        this.id = id;
+    public RuneFusionRecipe(ResourceLocation id, Map<Integer, Ingredient> requiredRingIngredients, AbstractElementalSpell output, int processingTicks) {
+        super(id, processingTicks);
         this.requiredRingIngredients = requiredRingIngredients;
         this.output = output;
-        this.processingTicks = processingTicks;
     }
     @Override
     public boolean requiresIndex(int ringIndex) {
@@ -61,14 +64,12 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
     public AbstractElementalSpell requiredSpellView() {
         return output;
     }
-    @Override
-    public int getProcessingTicks() {
-        return processingTicks;
-    }
 
     @Override
     public boolean matches(PedestalContainer container, Level level) {
         ItemStack mainItem = container.getItem(0);
+        if(!(mainItem.getItem() instanceof BlankRune))return false;
+
 
         for (Map.Entry<Integer, Ingredient> entry : requiredRingIngredients.entrySet()) {
             int ringIndex = entry.getKey();
@@ -81,13 +82,6 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
         return true;
     }
 
-    @Override
-    public ItemStack assemble(PedestalContainer container, RegistryAccess registryAccess) {
-        // Fusion doesn't go through the normal "craft an output" pipeline -
-        // the result is applied directly to the weapon already sitting in
-        // the main rune_fusion. See FusionPedestalBlockEntity#onFusionComplete.
-        return ItemStack.EMPTY;
-    }
 
     @Override
     public boolean canCraftInDimensions(int width, int height) {
@@ -101,21 +95,31 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
     }
 
     @Override
+    public void onCompleteFusion(ItemStack stack, FusionPedestalBlockEntity entity) {
+        PedestalContainer snapshot = new PedestalContainer(stack, entity.scanRing());
+        ItemStack newItem = new ItemStack(ModItems.ELEMENTAL_RUNE.get());
+        entity.setHeldItem(newItem);
+        AbstractElementalSpell spell = this.getResultSpell(snapshot);
+        if(spell == null){
+            return;
+        }
+        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(newItem);
+        if(elementalCapability == null)return;
+
+        elementalCapability.setImbuedElemental(newItem, spell, false);
+    }
+
+    @Override
     public AbstractElementalSpell getResultSpell(PedestalContainer container) {
         return this.output;
     }
     @Override
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    @Override
     public RecipeSerializer<?> getSerializer() {
-        return ModRecipes.ELEMENTAL_FUSION_SERIALIZER.get();
+        return ModRecipes.RUNE_FUSION_SERIALIZER.get();
     }
 
     @Override
     public RecipeType<?> getType() {
-        return ModRecipes.ELEMENTAL_FUSION_TYPE.get();
+        return ModRecipes.RUNE_FUSION_TYPE.get();
     }
 }

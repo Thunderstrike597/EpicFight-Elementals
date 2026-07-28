@@ -1,15 +1,12 @@
 package net.kenji.epic_fight_elementals.item.custom;
 
-import net.kenji.epic_fight_elementals.api.ITranslatableItem;
 import net.kenji.epic_fight_elementals.api.enums.RuneModifier;
-import net.minecraft.world.item.Item;
 
-public class ModifierRune extends Item implements ITranslatableItem {
+public class ModifierRune extends AbstractRune {
     protected final RuneModifier modifier;
-    private final String displayName;
     public ModifierRune(String displayName, Properties pProperties, RuneModifier modifier) {
-        super(pProperties);
-        this.displayName = displayName;
+        super(displayName, pProperties);
+
         this.modifier = modifier;
 
     }

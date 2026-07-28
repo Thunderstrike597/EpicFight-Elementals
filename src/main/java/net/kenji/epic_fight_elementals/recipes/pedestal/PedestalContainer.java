@@ -1,5 +1,6 @@
 package net.kenji.epic_fight_elementals.recipes.pedestal;
 
+import net.kenji.epic_fight_elementals.recipes.pedestal.elemental_fusion.RuneFusionRecipe;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -7,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Read-only snapshot of a element_fusion attempt, used only so {@link ElementalFusionRecipe}
+ * Read-only snapshot of a element_fusion attempt, used only so {@link RuneFusionRecipe}
  * can implement vanilla's {@code Recipe<Container>} interface (which is what
  * gets it loaded/reloaded through the normal datapack recipe pipeline).
  *

@@ -20,15 +20,13 @@ public class ModTab {
             .icon(() -> new ItemStack(ModItems.ELEMENTAL_TACHI.get()))
             .displayItems((itemDisplayParameters, output) -> {
                 output.accept(ModItems.ELEMENTAL_TACHI.get());
-
-                output.accept(ModItems.ELEMENTAL_RUNE.get());
-
-
                 output.accept(ModBlocks.PEDESTAL.get());
                 output.accept(ModBlocks.FUSION_PEDESTAL.get());
 
+                output.accept(ModItems.BLANK_RUNE.get());
+                output.accept(ModItems.ELEMENTAL_RUNE.get());
                 output.accept(ModItems.MELEE_RUNE.get());
-
+                output.accept(ModItems.RANGED_RUNE.get());
            })
             .build());
 

@@ -10,7 +10,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.kenji.epic_fight_elementals.EpicFightElementals;
-import net.kenji.epic_fight_elementals.recipes.pedestal.ElementalFusionRecipe;
+import net.kenji.epic_fight_elementals.recipes.pedestal.elemental_fusion.RuneFusionRecipe;
 import net.kenji.epic_fight_elementals.registry.ModBlocks;
 import net.kenji.epic_fight_elementals.registry.ModItems;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,11 +22,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-public class FusionCategory implements IRecipeCategory<ElementalFusionRecipe> {
+public class FusionCategory implements IRecipeCategory<RuneFusionRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(EpicFightElementals.MODID, "element_fusion");
     public static final ResourceLocation TEXTURE = new ResourceLocation(EpicFightElementals.MODID, "textures/gui/fusion_menu_jei.png");
 
-    public static final RecipeType<ElementalFusionRecipe> FUSION_TYPE = new RecipeType<>(UID, ElementalFusionRecipe.class);
+    public static final RecipeType<RuneFusionRecipe> FUSION_TYPE = new RecipeType<>(UID, RuneFusionRecipe.class);
     private static final ScaledItemStackRenderer RING_RENDERER = new ScaledItemStackRenderer(0.5f);
 
     private final IDrawable background;
@@ -61,7 +61,7 @@ public class FusionCategory implements IRecipeCategory<ElementalFusionRecipe> {
     }
 
     @Override
-    public RecipeType<ElementalFusionRecipe> getRecipeType() {
+    public RecipeType<RuneFusionRecipe> getRecipeType() {
         return FUSION_TYPE;
     }
 
@@ -85,7 +85,7 @@ public class FusionCategory implements IRecipeCategory<ElementalFusionRecipe> {
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, ElementalFusionRecipe recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, RuneFusionRecipe recipe, IFocusGroup focuses) {
         int[][] slotPositions = {
                 {57, 6},   // 0 N
                 {88, 16},  // 1 NE

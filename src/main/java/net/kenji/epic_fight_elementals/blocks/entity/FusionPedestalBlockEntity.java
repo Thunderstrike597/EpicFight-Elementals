@@ -1,14 +1,11 @@
 package net.kenji.epic_fight_elementals.blocks.entity;
 
 import net.kenji.epic_fight_elementals.blocks.custom.FusionPedestalBlock;
-import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
-import net.kenji.epic_fight_elementals.capabilities.IElementalCapability;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
+import net.kenji.epic_fight_elementals.item.custom.BlankRune;
 import net.kenji.epic_fight_elementals.recipes.pedestal.AbstractFusionRecipe;
-import net.kenji.epic_fight_elementals.recipes.pedestal.ElementalFusionRecipe;
 import net.kenji.epic_fight_elementals.recipes.pedestal.PedestalContainer;
-import net.kenji.epic_fight_elementals.recipes.pedestal.rune_fusion.RuneFusionRecipe;
+import net.kenji.epic_fight_elementals.recipes.pedestal.elemental_fusion.RuneFusionRecipe;
 import net.kenji.epic_fight_elementals.registry.ModBlockEntities;
 import net.kenji.epic_fight_elementals.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
@@ -24,14 +21,13 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jline.utils.Log;
 
 import java.util.Arrays;
 
 /**
  * The central rune_fusion block entity. This is the "main inhibitor" of the
  * element_fusion logic - it scans the 8 pedestals around it, checks them against the
- * loaded {@link ElementalFusionRecipe}s, and runs the element_fusion timer.
+ * loaded {@link RuneFusionRecipe}s, and runs the element_fusion timer.
  *
  * Ring layout: index 0 (roman numeral I in the concept art) = due north of
  * this block, then clockwise in 45 degree steps up to index 7 (VIII / VII
@@ -146,21 +142,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (level == null || level.isClientSide || crafting) {
             return;
         }
-
-        IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(getHeldItem());
-        Log.info("startFusion: item=" + getHeldItem().getItem() + " capability=" + elementalCapability);
-
-        if (elementalCapability == null) {
-            Log.info("startFusion: capability is null, bailing");
-            return;
-        }
-        if (!elementalCapability.isItemValid(getHeldItem())) {
-            Log.info("startFusion: isItemValid() returned false, bailing");
-            return;
-        }
-
         AbstractFusionRecipe recipe = findMatchingRecipe(scanRing());
-        Log.info("startFusion: matched recipe = " + recipe);
         if (recipe == null) {
             return;
         }
@@ -177,9 +159,9 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         }
         PedestalContainer container = new PedestalContainer(getHeldItem(), ring);
 
-        if(getHeldItem().getItem() instanceof ElementalRune) {
+        if(getHeldItem().getItem() instanceof BlankRune) {
             return level.getRecipeManager()
-                    .getAllRecipesFor(ModRecipes.ELEMENTAL_FUSION_TYPE.get())
+                    .getAllRecipesFor(ModRecipes.RUNE_FUSION_TYPE.get())
                     .stream()
                     .filter(recipe -> recipe.matches(container, level))
                     .findFirst()
@@ -187,7 +169,15 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         }
         else if(getHeldItem().getItem() instanceof SwordItem) {
             return level.getRecipeManager()
-                    .getAllRecipesFor(ModRecipes.RUNE_FUSION_TYPE.get())
+                    .getAllRecipesFor(ModRecipes.ELEMENTAL_FUSION_TYPE.get())
+                    .stream()
+                    .filter(recipe -> recipe.matches(container, level))
+                    .findFirst()
+                    .orElse(null);
+        }
+        else if(!getHeldItem().isEmpty()) {
+            return level.getRecipeManager()
+                    .getAllRecipesFor(ModRecipes.ITEM_INFUSION_TYPE.get())
                     .stream()
                     .filter(recipe -> recipe.matches(container, level))
                     .findFirst()
@@ -200,12 +190,10 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (!be.crafting || be.activeRecipe == null) {
             return;
         }
-        Log.info("IS CRAFTING");
 
         if (level.isClientSide) {
             return;
         }
-        Log.info("tick: progress=" + be.progress + "/" + be.activeRecipe.getProcessingTicks());
 
         be.progress++;
         be.serverTick(level);
@@ -311,27 +299,8 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
      * here (e.g. write to the ElementalCapability on the stack).
      */
     protected void onFusionComplete(ItemStack weapon, AbstractFusionRecipe recipe) {
-        PedestalContainer snapshot = new PedestalContainer(weapon, scanRing());
+        recipe.onCompleteFusion(weapon, this);
 
-        if (recipe instanceof RuneFusionRecipe runeRecipe) {
-            int level = runeRecipe.countValidPairs(snapshot);
-            AbstractElementalSpell spell = runeRecipe.findAgreedSpell(snapshot);
-            if (spell == null || level <= 0) return;
-
-            IElementalCapability cap = EFECapabilities.getElementalCapability(weapon);
-            if (cap == null) return;
-            cap.setImbuedElemental(weapon, spell, /* level */ false); // TODO: does setImbuedElemental take a level/tier param, or just true/false?
-        } else{
-            AbstractElementalSpell spell = recipe.getResultSpell(snapshot);
-            if(spell == null){
-                return;
-            }
-            IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(weapon);
-            if(elementalCapability == null)return;
-
-            elementalCapability.setImbuedElemental(weapon, spell, false);
-
-        }
     }
 
     @Override

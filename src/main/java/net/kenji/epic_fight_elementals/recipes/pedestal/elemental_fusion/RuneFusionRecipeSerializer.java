@@ -1,4 +1,4 @@
-package net.kenji.epic_fight_elementals.recipes.pedestal;
+package net.kenji.epic_fight_elementals.recipes.pedestal.elemental_fusion;
 
 import com.google.gson.JsonObject;
 import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
@@ -12,12 +12,12 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ElementalFusionRecipeSerializer implements RecipeSerializer<ElementalFusionRecipe> {
+public class RuneFusionRecipeSerializer implements RecipeSerializer<RuneFusionRecipe> {
 
 
 
     @Override
-    public ElementalFusionRecipe fromJson(ResourceLocation id, JsonObject json) {
+    public RuneFusionRecipe fromJson(ResourceLocation id, JsonObject json) {
         int ticks = GsonHelper.getAsInt(json, "ticks");
 
         Map<Integer, Ingredient> ring = new HashMap<>();
@@ -26,18 +26,18 @@ public class ElementalFusionRecipeSerializer implements RecipeSerializer<Element
 
         for (String key : ingredientsJson.keySet()) {
             int index = Integer.parseInt(key);
-            if (index < 0 || index >= ElementalFusionRecipe.RING_SIZE) {
+            if (index < 0 || index >= RuneFusionRecipe.RING_SIZE) {
                 throw new IllegalArgumentException("Fusion recipe ring index must be 0-7, got " + index);
             }
             ring.put(index, Ingredient.fromJson(ingredientsJson.get(key)));
         }
 
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(outputSpellName);
-        return new ElementalFusionRecipe(id, ring, spell, ticks);
+        return new RuneFusionRecipe(id, ring, spell, ticks);
     }
 
     @Override
-    public ElementalFusionRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+    public RuneFusionRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
         int ticks = buffer.readVarInt();
         int count = buffer.readVarInt();
         Map<Integer, Ingredient> ring = new HashMap<>();
@@ -46,11 +46,11 @@ public class ElementalFusionRecipeSerializer implements RecipeSerializer<Element
             ring.put(index, Ingredient.fromNetwork(buffer));
         }
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(buffer.readUtf());
-        return new ElementalFusionRecipe(id, ring, spell, ticks);
+        return new RuneFusionRecipe(id, ring, spell, ticks);
     }
 
     @Override
-    public void toNetwork(FriendlyByteBuf buffer, ElementalFusionRecipe recipe) {
+    public void toNetwork(FriendlyByteBuf buffer, RuneFusionRecipe recipe) {
         buffer.writeVarInt(recipe.getProcessingTicks());
         Map<Integer, Ingredient> ring = recipe.requiredRingIngredientsView();
         AbstractElementalSpell spell = recipe.requiredSpellView();
