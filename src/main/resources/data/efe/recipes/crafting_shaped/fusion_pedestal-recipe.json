@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": {
+      "item": "minecraft:smooth_stone"
+    },
+    "B": {
+      "item": "minecraft:smooth_stone_slab"
+    },
+    "C": {
+      "item": "efe:elemental_heart"
+    }
+  },
+  "pattern": [
+    "BBB",
+    " C ",
+    "BAB"
+  ],
+  "result": {
+    "item": "efe:fusion_pedestal"
+  }
+}

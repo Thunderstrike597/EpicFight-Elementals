@@ -1,0 +1,20 @@
+{
+  "type": "efe:item_infusion",
+  "ticks": 200,
+  "ingredients": {
+    "0": {
+      "item": "minecraft:diamond"
+    },
+    "1": {
+      "item": "irons_spellbooks:permafrost_shard"
+    },
+    "4": {
+      "item": "minecraft:blaze_rod"
+    },
+    "7": {
+      "item": "irons_spellbooks:lightning_rod"
+    }
+  },
+  "output": "efe:elemental_heart",
+  "count": 2
+}

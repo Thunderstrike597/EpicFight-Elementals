@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": {
+      "item": "minecraft:smooth_stone"
+    },
+    "B": {
+      "item": "minecraft:smooth_stone_slab"
+    }
+  },
+  "pattern": [
+    "BBB",
+    " A ",
+    "BAB"
+  ],
+  "result": {
+    "item": "efe:pedestal"
+  }
+}

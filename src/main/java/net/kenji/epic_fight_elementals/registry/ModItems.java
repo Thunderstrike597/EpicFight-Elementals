@@ -20,7 +20,10 @@ public class ModItems {
     public static final RegistryObject<Item> REBIRTH_RUNE = ITEMS.register("rebirth_rune", () -> new AbstractRune("Rebirth Rune", new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> MELEE_RUNE = ITEMS.register("melee_rune", () -> new ModifierRune("Rune Of Melee", new Item.Properties().stacksTo(16), RuneModifier.MELEE));
     public static final RegistryObject<Item> RANGED_RUNE = ITEMS.register("ranged_rune", () -> new ModifierRune("Rune Of Ranged", new Item.Properties().stacksTo(16), RuneModifier.RANGED));
+
     public static final RegistryObject<Item> ELEMENTAL_HEART = ITEMS.register("elemental_heart", () -> new NameableItem("Heart Of Elements", new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> ELEMENTAL_ARROW = ITEMS.register("elemental_arrow", () -> new NameableItem("Elemental Arrow", new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> ELEMENTAL_KNIFE = ITEMS.register("elemental_knife", () -> new NameableItem("Elemental Sword", new Item.Properties().stacksTo(16)));
 
 
     public static void register(IEventBus eventBus){

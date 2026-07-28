@@ -1,0 +1,20 @@
+{
+  "type": "efe:item_infusion",
+  "ticks": 200,
+  "ingredients": {
+    "0": {
+      "item": "efe:elemental_heart"
+    },
+    "1": {
+      "item": "epicfight:dagger"
+    },
+    "7": {
+      "item": "epicfight:dagger"
+    },
+    "4": {
+      "item": "epicfight:dagger"
+    }
+  },
+  "output": "efe:elemental_knife",
+  "count": 3
+}
