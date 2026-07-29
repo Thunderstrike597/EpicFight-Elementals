@@ -15,6 +15,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -51,7 +52,7 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
     @Override
     public boolean matches(PedestalContainer container, Level level) {
         ItemStack mainItem = container.getItem(0);
-        if (!(mainItem.getItem() instanceof AbstractElementalWeapon)) return false;
+        if (!(mainItem.getItem() instanceof SwordItem)) return false;
 
         int pairs = countValidPairs(container);
         return pairs >= 1;
@@ -125,7 +126,7 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
 
     @Override
     public void onCompleteFusion(ItemStack weapon, FusionPedestalBlockEntity entity) {
-        PedestalContainer snapshot = new PedestalContainer(weapon, entity.scanRing());
+        PedestalContainer snapshot = new PedestalContainer(entity, weapon, entity.scanRing());
 
         int level = this.countValidPairs(snapshot);
         AbstractElementalSpell spell = this.findAgreedSpell(snapshot);
@@ -133,7 +134,8 @@ public class ElementalFusionRecipe extends AbstractFusionRecipe {
 
         IElementalCapability cap = EFECapabilities.getElementalCapability(weapon);
         if (cap == null) return;
-        cap.setImbuedElemental(weapon, spell, /* level */ false); // TODO: does setImbuedElemental take a level/tier param, or just true/false?
+        spell.setSpellLevel(level);
+        cap.setImbuedElemental(weapon, spell, false);
     }
 
     @Override

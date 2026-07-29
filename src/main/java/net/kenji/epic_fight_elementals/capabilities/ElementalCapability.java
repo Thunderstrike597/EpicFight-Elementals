@@ -7,20 +7,20 @@ import net.kenji.epic_fight_elementals.api.ElementalSpellHolder;
 import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.api.enums.SpellAttackType;
 import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
-import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
-import net.kenji.epic_fight_elementals.item.custom.ElementalRune;
-import net.kenji.epic_fight_elementals.item.custom.weapon.AbstractElementalWeapon;
+import net.kenji.epic_fight_elementals.item.custom.BlankRune;
 import net.kenji.epic_fight_elementals.network.ClientSyncElementalPacket;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
+import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 import javax.annotation.Nullable;
@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class ElementalCapability implements IElementalCapability {
-    private ElementalSpellHolder holder = new ElementalSpellHolder();
+    private ElementalSpellHolder holder = new ElementalSpellHolder(this);
     private ElementalActionManager actionManager = new ElementalActionManager(this);
-
+    private AbstractElementalSpell lastUsedSpell;
     @Override
     public ElementalSpellHolder getElementalHolder() {
         return holder;
@@ -46,14 +46,24 @@ public class ElementalCapability implements IElementalCapability {
         SpellSetResult result = holder.setImbuedElemental(elemental, force);
 
         if(isItemValid(stack)){
-            this.updateElemental(stack);
+            this.updateElementalToAll(stack);
         }
         return result;
     }
+
+    @Override
+    public SpellSetResult setImbuedElemental(ItemStack stack, @org.jetbrains.annotations.Nullable AbstractElementalSpell elemental, boolean force, ServerPlayer serverPlayer) {
+        SpellSetResult result = holder.setImbuedElemental(elemental, force);
+        if(isItemValid(stack)){
+            this.updateElementalToPlayer(stack, serverPlayer);
+        }
+        return result;
+    }
+
     @Override
     public boolean isItemValid(ItemStack stack){
         Item item = stack.getItem();
-        return item instanceof AbstractElementalWeapon || item instanceof ElementalRune;
+        return item instanceof SwordItem || item instanceof BlankRune;
     }
     @Override
     public void tickCapability(ServerPlayer player) {
@@ -72,10 +82,21 @@ public class ElementalCapability implements IElementalCapability {
         SpellSetResult result = holder.setImbuedElemental(spellId, force);
 
         if(isItemValid(stack)){
-            this.updateElemental(stack);
+            this.updateElementalToAll(stack);
         }
         return result;
     }
+
+    @Override
+    public SpellSetResult removeImbuedElemental(ItemStack stack, SpellAttackType type) {
+        return holder.removeElemental(type);
+    }
+
+    @Override
+    public SpellSetResult removeAllImbuedElementals(ItemStack stack) {
+        return holder.removeElemental(SpellAttackType.MELEE) == SpellSetResult.SUCCESSFUL|| holder.removeElemental(SpellAttackType.RANGED) == SpellSetResult.SUCCESSFUL ? SpellSetResult.SUCCESSFUL : SpellSetResult.PASS;
+    }
+
     @Override
     public Optional<? extends AbstractElementalSpell> getImbuedElemental(ItemStack stack, SpellAttackType type) {
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
@@ -114,8 +135,24 @@ public class ElementalCapability implements IElementalCapability {
     }
 
     @Override
-    public void updateElemental(ItemStack stack) {
-        EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack));
+    public void updateElementalToAll(ItemStack stack) {
+        EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack, false));
+    }
+
+    @Override
+    public void updateElementalToPlayer(ItemStack stack, ServerPlayer serverPlayer) {
+        EFEPacketHandler.sendToPlayer(new ClientSyncElementalPacket(holder, stack, true), serverPlayer);
+
+    }
+
+    @Override
+    public AbstractElementalSpell getLastUsedSpell() {
+        return lastUsedSpell;
+    }
+
+    @Override
+    public void setLastUsedSpell(AbstractElementalSpell spell) {
+        lastUsedSpell = spell;
     }
 
 
@@ -126,6 +163,7 @@ public class ElementalCapability implements IElementalCapability {
 
     @Override
     public boolean isWeaponElemental() {
+       // Log.info("Current Element: " + this.holder.elementType);
         return this.holder.isElemental();
     }
 
@@ -183,8 +221,8 @@ public class ElementalCapability implements IElementalCapability {
             AbstractElementalSpell abstractRangedElementalSpell = keyRanged != null
                     ? ElementalSpellRegistry.REGISTRY.get().getValue(keyRanged)
                     : null;
-            if(abstractRangedElementalSpell instanceof RangedElementalSpell meleeElementalSpell)
-                this.holder.setRangedSpell(meleeElementalSpell);
+            if(abstractRangedElementalSpell instanceof RangedElementalSpell rangedElementalSpell)
+                this.holder.setRangedSpell(rangedElementalSpell);
         }
     }
 }

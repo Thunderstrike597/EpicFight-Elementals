@@ -1,5 +1,6 @@
 package net.kenji.epic_fight_elementals.recipes.pedestal;
 
+import net.kenji.epic_fight_elementals.blocks.entity.FusionPedestalBlockEntity;
 import net.kenji.epic_fight_elementals.recipes.pedestal.elemental_fusion.RuneFusionRecipe;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
@@ -18,13 +19,18 @@ import net.minecraft.world.item.ItemStack;
 public class PedestalContainer implements Container {
 
     private final NonNullList<ItemStack> items;
-
-    public PedestalContainer(ItemStack mainItem, ItemStack[] ring) {
+    private final FusionPedestalBlockEntity mainEntity;
+    public PedestalContainer(FusionPedestalBlockEntity mainEntity, ItemStack mainItem, ItemStack[] ring) {
         this.items = NonNullList.withSize(9, ItemStack.EMPTY);
+        this.mainEntity = mainEntity;
         this.items.set(0, mainItem);
         for (int i = 0; i < ring.length; i++) {
             this.items.set(i + 1, ring[i]);
         }
+    }
+
+    public FusionPedestalBlockEntity getMainEntity() {
+        return mainEntity;
     }
 
     @Override

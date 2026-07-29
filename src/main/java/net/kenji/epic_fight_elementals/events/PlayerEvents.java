@@ -1,5 +1,6 @@
 package net.kenji.epic_fight_elementals.events;
 
+import io.redspace.ironsspellbooks.damage.SpellDamageSource;
 import net.kenji.epic_fight_elementals.EpicFightElementals;
 import net.kenji.epic_fight_elementals.api.enums.SpellAttackType;
 import net.kenji.epic_fight_elementals.capabilities.EFECapabilities;
@@ -22,12 +23,13 @@ public class PlayerEvents {
     @SubscribeEvent
     public static void onPlayerAttack(LivingAttackEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer serverPlayer)) return;
+        if(event.getSource() instanceof SpellDamageSource)return;
         ItemStack stack = serverPlayer.getMainHandItem();
         IElementalCapability iElementalCapability = EFECapabilities.getElementalCapability(stack);
 
-            if (iElementalCapability != null && iElementalCapability.isItemValid(stack)) {
-                iElementalCapability.getElementalActionManager().castAttackSpellInstantly(serverPlayer, SpellAttackType.MELEE);
-            }
+        if (iElementalCapability != null && iElementalCapability.isItemValid(stack)) {
+            iElementalCapability.getElementalActionManager().castAttackSpellInstantly(serverPlayer, SpellAttackType.MELEE);
+        }
 
     }
 

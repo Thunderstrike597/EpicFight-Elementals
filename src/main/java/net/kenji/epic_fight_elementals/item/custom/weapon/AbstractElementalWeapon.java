@@ -46,7 +46,7 @@ public class AbstractElementalWeapon extends WeaponItem implements ITranslatable
         if(stack.getItem() != this) return;
         IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(stack);
         if(elementalCapability == null)return;
-        elementalCapability.updateElemental(stack);
+        elementalCapability.updateElementalToAll(stack);
     }
 
 

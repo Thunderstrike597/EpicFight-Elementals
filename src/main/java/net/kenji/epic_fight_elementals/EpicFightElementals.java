@@ -1,11 +1,12 @@
 package net.kenji.epic_fight_elementals;
 
 import com.mojang.logging.LogUtils;
+import net.kenji.epic_fight_elementals.api.ElementType;
+import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.client.render.block.SwordPedistoolRenderer;
 import net.kenji.epic_fight_elementals.client.screen.ElementFusionScreen;
 import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
-import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
 import net.kenji.epic_fight_elementals.registry.*;
 import net.kenji.epic_fight_elementals.tab.ModTab;
@@ -58,6 +59,7 @@ public class EpicFightElementals {
         modEventBus.addListener(EpicFightElementalsSkills::buildSkillEvent);
         modEventBus.addListener(EpicFightElementals::RegisterWeaponType);
 
+        ElementType.ENUM_MANAGER.registerEnumCls(MODID, ElementTypes.class);
 
     }
     public static void RegisterWeaponType(WeaponCapabilityPresetRegistryEvent event) {

@@ -58,6 +58,8 @@ public class ElementalActionManager {
         }
 
         if(elemental.get().getSpellCooldown(player.getMainHandItem()) > 0) return;
+
         elemental.get().castSpell(player, player.getMainHandItem());
+        elementalCapability.setLastUsedSpell(elemental.get());
     }
 }

@@ -135,7 +135,19 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         }
         return ring;
     }
-
+    public PedestalBlockEntity[] getRingPedestals() {
+        PedestalBlockEntity[] ring = new PedestalBlockEntity[RING_SIZE];
+        Arrays.fill(ring, null);
+        if (level == null) {
+            return ring;
+        }
+        for (int i = 0; i < RING_SIZE; i++) {
+            if (level.getBlockEntity(getRingPos(i)) instanceof PedestalBlockEntity pedestal) {
+                ring[i] = pedestal;
+            }
+        }
+        return ring;
+    }
     /**
      * Called from {@link FusionPedestalBlock#use} when the player right
      * clicks the main rune_fusion with an empty hand while it holds an item.
@@ -162,7 +174,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (level == null) {
             return null;
         }
-        PedestalContainer container = new PedestalContainer(getHeldItem(), ring);
+        PedestalContainer container = new PedestalContainer(this, getHeldItem(), ring);
 
         if(getHeldItem().getItem() instanceof BlankRune) {
             return level.getRecipeManager()
@@ -173,12 +185,21 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
                     .orElse(null);
         }
         else if(getHeldItem().getItem() instanceof SwordItem) {
-            return level.getRecipeManager()
+            AbstractFusionRecipe recipe = level.getRecipeManager()
                     .getAllRecipesFor(ModRecipes.ELEMENTAL_FUSION_TYPE.get())
                     .stream()
-                    .filter(recipe -> recipe.matches(container, level))
+                    .filter(finalRecipe -> finalRecipe.matches(container, level))
                     .findFirst()
                     .orElse(null);
+            if(recipe == null){
+                return level.getRecipeManager()
+                        .getAllRecipesFor(ModRecipes.ELEMENTAL_REBIRTH_TYPE.get())
+                        .stream()
+                        .filter(finalRecipe -> finalRecipe.matches(container, level))
+                        .findFirst()
+                        .orElse(null);
+            }
+            return recipe;
         }
         else {
             return level.getRecipeManager()
@@ -228,7 +249,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
     }
 
     public void playFusionSounds(ServerLevel serverLevel, AbstractFusionRecipe recipe){
-        PedestalContainer snapshot = new PedestalContainer(getHeldItem(), scanRing());
+        PedestalContainer snapshot = new PedestalContainer(this, getHeldItem(), scanRing());
 
         AbstractElementalSpell spell = activeRecipe.getResultSpell(snapshot);
         SoundEvent sound = null;
@@ -249,7 +270,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         if (serverLevel == null || totalTicks <= 0) {
             return;
         }
-        PedestalContainer snapshot = new PedestalContainer(getHeldItem(), scanRing());
+        PedestalContainer snapshot = new PedestalContainer(this, getHeldItem(), scanRing());
 
         AbstractElementalSpell spell = activeRecipe.getResultSpell(snapshot);
         SimpleParticleType particle = null;
@@ -289,6 +310,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
         // rather wipe all 8 surrounding pedestals unconditionally instead,
         // drop the `activeRecipe.requiresIndex(i)` check below.
         onFusionComplete(getHeldItem(), activeRecipe);
+        PedestalContainer snapshot = new PedestalContainer(this, getHeldItem(), scanRing());
 
         for (int i = 0; i < RING_SIZE; i++) {
             if (activeRecipe.requiresIndex(i) && level.getBlockEntity(getRingPos(i)) instanceof PedestalBlockEntity pedestal) {
@@ -296,8 +318,7 @@ public class FusionPedestalBlockEntity extends AbstractPedestalBlockEntity {
             }
         }
 
-
-
+        activeRecipe.postFusionCompletion(snapshot);
 
         this.activeRecipe = null;
         this.progress = 0;

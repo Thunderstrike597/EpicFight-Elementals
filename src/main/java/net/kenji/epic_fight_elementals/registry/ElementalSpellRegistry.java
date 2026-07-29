@@ -26,10 +26,14 @@ public class ElementalSpellRegistry {
     public static final Supplier<IForgeRegistry<AbstractElementalSpell>> REGISTRY;
 
     public static final RegistryObject<AbstractElementalSpell> FIRE_SLASH;
-    public static final RegistryObject<AbstractElementalSpell> ELECTRIC_SLASH;
-
     public static final RegistryObject<AbstractElementalSpell> FIRE_BOLT;
+
+    public static final RegistryObject<AbstractElementalSpell> ICE_SLASH;
+    public static final RegistryObject<AbstractElementalSpell> ICE_BOLT;
+
+    public static final RegistryObject<AbstractElementalSpell> ELECTRIC_SLASH;
     public static final RegistryObject<AbstractElementalSpell> LIGHTNING_BOLT;
+
 
 
 
@@ -63,7 +67,12 @@ public class ElementalSpellRegistry {
         LIGHTNING_BOLT = registerSpell(new RangedElementalSpell(ElementalProperties.of(
                 createPair("lightning_bolt", "Lightning Bolt"), SpellRegistry.LIGHTNING_LANCE_SPELL, ElementTypes.LIGHTNING
         ).build()));
-
+        ICE_SLASH = registerSpell(new MeleeElementalSpell(ElementalProperties.of(
+                createPair("frost_slash", "Frost Slash"), SpellRegistry.FROSTBITE_SPELL, ElementTypes.ICE
+        ).build()));
+        ICE_BOLT = registerSpell(new RangedElementalSpell(ElementalProperties.of(
+                createPair("frost_bolt", "Frost Bolt"), SpellRegistry.ICICLE_SPELL, ElementTypes.ICE
+        ).build()));
     }
 
     public static Pair<String, String> createPair(String name, String displayName){

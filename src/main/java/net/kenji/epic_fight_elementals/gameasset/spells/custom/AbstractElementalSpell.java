@@ -20,11 +20,19 @@ public abstract class AbstractElementalSpell implements ITranslatableProperty {
     public final ElementalProperties elementalProperties;
     public Map<ItemStack, Integer> cooldownMap = new HashMap<>();
     public Map<ItemStack, Integer> castDurationMap = new HashMap<>();
-
     public int currentCastDuration = 0;
+    private int spellLevel = 1;
 
     AbstractElementalSpell(ElementalProperties properties){
         elementalProperties = properties;
+    }
+
+    public int getSpellLevel() {
+        return spellLevel;
+    }
+
+    public void setSpellLevel(int spellLevel) {
+        this.spellLevel = spellLevel;
     }
 
     public String getElementalId(){
@@ -98,7 +106,7 @@ public abstract class AbstractElementalSpell implements ITranslatableProperty {
     }
     public void castSpell(Player player, ItemStack stack){
         var magicData = MagicData.getPlayerMagicData(player);
-        magicData.initiateCast(elementalProperties.weaponSpell.get(), elementalProperties.spellLevel, 0, CastSource.SWORD, SpellSelectionManager.MAINHAND);
+        magicData.initiateCast(elementalProperties.weaponSpell.get(), this.spellLevel, 0, CastSource.SWORD, SpellSelectionManager.MAINHAND);
         if (getFullCooldown(this.elementalProperties) > 0) {
             setSpellCooldown(player.getMainHandItem(), getFullCooldown(this.elementalProperties));
         }
@@ -119,7 +127,7 @@ public abstract class AbstractElementalSpell implements ITranslatableProperty {
         if (remaining == null || remaining <= 0) return;
 
         var magicData = MagicData.getPlayerMagicData(player);
-        magicData.initiateCast(elementalProperties.weaponSpell.get(), elementalProperties.spellLevel, 0, CastSource.SWORD, SpellSelectionManager.MAINHAND);
+        magicData.initiateCast(elementalProperties.weaponSpell.get(), this.spellLevel, 0, CastSource.SWORD, SpellSelectionManager.MAINHAND);
 
         if (getFullCooldown(this.elementalProperties) > 0) {
             setSpellCooldown(stack, getFullCooldown(this.elementalProperties));

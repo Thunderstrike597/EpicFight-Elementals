@@ -25,6 +25,7 @@ public class ModTab {
 
                 output.accept(ModItems.BLANK_RUNE.get());
                 output.accept(ModItems.ELEMENTAL_RUNE.get());
+                output.accept(ModItems.REBIRTH_RUNE.get());
                 output.accept(ModItems.MELEE_RUNE.get());
                 output.accept(ModItems.RANGED_RUNE.get());
 

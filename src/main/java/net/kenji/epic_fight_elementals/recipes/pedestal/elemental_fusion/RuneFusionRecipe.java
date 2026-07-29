@@ -96,7 +96,7 @@ public class RuneFusionRecipe extends AbstractFusionRecipe {
 
     @Override
     public void onCompleteFusion(ItemStack stack, FusionPedestalBlockEntity entity) {
-        PedestalContainer snapshot = new PedestalContainer(stack, entity.scanRing());
+        PedestalContainer snapshot = new PedestalContainer(entity, stack, entity.scanRing());
         ItemStack newItem = new ItemStack(ModItems.ELEMENTAL_RUNE.get());
         entity.setHeldItem(newItem);
         AbstractElementalSpell spell = this.getResultSpell(snapshot);

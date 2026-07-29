@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
     public final ElementType elementType;
     public final String elementalName;
     public final String elementalDisplayName;
-    public final int spellLevel;
+
     public final double castCooldownS;
     public final double castDuration;
 
@@ -22,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
         weaponSpell = b.weaponSpell;
         elementalName = b.elementalName;
         elementalDisplayName = b.elementalDisplayName;
-        spellLevel = b.spellLevel;
         castCooldownS = b.castCooldownS;
         elementType = b.elementTypes;
         castDuration = b.castDuration;
@@ -41,7 +40,6 @@ import org.jetbrains.annotations.NotNull;
         public final String elementalDisplayName;
 
         protected final ElementTypes elementTypes;
-        protected int spellLevel = 1;
         protected double castCooldownS = 0;
         protected double castDuration = 0;
 
@@ -52,10 +50,6 @@ import org.jetbrains.annotations.NotNull;
             this.elementTypes = elementTypes;
         }
 
-        public Builder spellLevel(int v) {
-            spellLevel = v;
-            return this;
-        }
         public Builder castDuration(double v) {
             castDuration = v;
             return this;

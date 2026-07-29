@@ -28,5 +28,7 @@ public abstract class AbstractFusionRecipe implements Recipe<PedestalContainer> 
 
     public abstract AbstractElementalSpell getResultSpell(PedestalContainer container);
     public abstract boolean requiresIndex(int ringIndex);
+    public void postFusionCompletion(PedestalContainer container){
 
+    }
 }

@@ -17,7 +17,7 @@ public class ModItems {
     public static final RegistryObject<Item> ELEMENTAL_TACHI = ITEMS.register("elemental_tachi", () -> new AbstractElementalWeapon("Elemental Tachi", Tiers.DIAMOND, new Item.Properties()));
     public static final RegistryObject<Item> BLANK_RUNE = ITEMS.register("blank_rune", () -> new BlankRune("Blank Rune", new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> ELEMENTAL_RUNE = ITEMS.register("elemental_rune", () -> new ElementalRune("Elemental Rune", new Item.Properties().stacksTo(16)));
-    public static final RegistryObject<Item> REBIRTH_RUNE = ITEMS.register("rebirth_rune", () -> new AbstractRune("Rebirth Rune", new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> REBIRTH_RUNE = ITEMS.register("rebirth_rune", () -> new RebirthRune("Rune Of Rebirth", new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> MELEE_RUNE = ITEMS.register("melee_rune", () -> new ModifierRune("Rune Of Melee", new Item.Properties().stacksTo(16), RuneModifier.MELEE));
     public static final RegistryObject<Item> RANGED_RUNE = ITEMS.register("ranged_rune", () -> new ModifierRune("Rune Of Ranged", new Item.Properties().stacksTo(16), RuneModifier.RANGED));
 

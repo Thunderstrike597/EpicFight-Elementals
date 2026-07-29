@@ -1,5 +1,6 @@
 package net.kenji.epic_fight_elementals.blocks.entity;
 
+import net.kenji.epic_fight_elementals.api.ElementalSpellHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -23,6 +24,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractPedestalBlockEntity extends BlockEntity {
 
     protected ItemStack heldItem = ItemStack.EMPTY;
+    protected ElementalSpellHolder cachedHolder = null;
+
+
 
     protected AbstractPedestalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -58,6 +62,17 @@ public abstract class AbstractPedestalBlockEntity extends BlockEntity {
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
+    }
+
+    public ElementalSpellHolder getCachedHolder() {
+        return cachedHolder;
+    }
+
+    public void cacheElementalHolder(ElementalSpellHolder holder){
+        this.cachedHolder = holder;
+    }
+    public void cacheElementalHolderWithIndex(ElementalSpellHolder holder, int index){
+        this.cachedHolder = holder;
     }
 
     @Override
