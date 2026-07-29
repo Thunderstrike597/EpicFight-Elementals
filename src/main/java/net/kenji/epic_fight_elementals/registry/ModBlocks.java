@@ -28,6 +28,7 @@ public class ModBlocks {
                     .mapColor(MapColor.STONE)
                     .strength(3.0f)
                     .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()
                     .noOcclusion()));
 
     public static final RegistryObject<Block> FUSION_PEDESTAL = registerblock("fusion_pedestal",
@@ -35,6 +36,7 @@ public class ModBlocks {
                     .mapColor(MapColor.STONE)
                     .strength(3.0f)
                     .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()
                     .noOcclusion()));
 
     public static <T extends Block>RegistryObject<T> registerblock(String name, Supplier<T> block) {

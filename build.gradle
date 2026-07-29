@@ -243,7 +243,7 @@ java {
 
 // -------------------- Dev Jar (DEOBF) --------------------
 tasks.named('jar', Jar).configure {
-    archiveBaseName = "EpicColonies-Forge-EFM-${epic_fight_version}"
+    archiveBaseName = "EpicFight-Elementals-Forge-EFM-${epic_fight_version}"
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes([

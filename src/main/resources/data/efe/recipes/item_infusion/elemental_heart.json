@@ -7,13 +7,19 @@
       "item": "minecraft:diamond"
     },
     "1": {
-      "item": "irons_spellbooks:permafrost_shard"
+      "item": "irons_spellbooks:frozen_bone"
+    },
+    "3": {
+      "item": "minecraft:iron_block"
     },
     "4": {
-      "item": "minecraft:blaze_rod"
+      "item": "minecraft:lightning_rod"
+    },
+    "5": {
+      "item": "minecraft:copper_block"
     },
     "7": {
-      "item": "irons_spellbooks:lightning_rod"
+      "item": "minecraft:blaze_rod"
     }
   },
   "output": "efe:elemental_heart",

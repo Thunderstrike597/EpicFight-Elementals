@@ -67,7 +67,7 @@ public class RuneFusionCategory implements IRecipeCategory<RuneFusionRecipe> {
 
     @Override
     public Component getTitle() {
-        return Component.translatable("block.efe.fusion_pedest");
+        return Component.translatable("block.efe.fusion_pedestal");
     }
 
     @Override

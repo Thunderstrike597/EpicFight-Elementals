@@ -2,30 +2,15 @@ package net.kenji.epic_fight_elementals.gameasset.skills;
 
 import com.hm.efn.comboevents.condition.state.EFNAirborneCondition;
 import com.hm.efn.gameasset.EFNAnimations;
-import com.hm.efn.gameasset.animations.EFNMurasamaAnimations;
-import com.hm.efn.gameasset.animations.EFNScytheAnimations;
 import com.hm.efn.gameasset.animations.EFNTachiAnimations;
-import com.p1nero.invincible.api.events.BaseEvent;
-import com.p1nero.invincible.api.events.TimeStampedEvent;
 import com.p1nero.invincible.api.skill.ComboNode;
-import com.p1nero.invincible.conditions.*;
-import com.p1nero.invincible.skill.ComboBasicAttack;
+import com.p1nero.invincible.conditions.SprintingCondition;
 import net.kenji.epic_fight_elementals.api.basegameassets.BaseComboBuilder;
-import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
+import net.kenji.epic_fight_elementals.api.basegameassets.ExtendedComboBasicAttack;
 import net.minecraft.resources.ResourceLocation;
-import yesman.epicfight.api.animation.AnimationManager;
-import yesman.epicfight.api.animation.property.AnimationProperty;
-import yesman.epicfight.api.animation.types.AttackAnimation;
-import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.forgeevent.SkillBuildEvent;
-import yesman.epicfight.api.utils.TimePairList;
-import yesman.epicfight.api.utils.math.ValueModifier;
-import yesman.epicfight.gameasset.EpicFightSounds;
 import yesman.epicfight.main.EpicFightMod;
 import yesman.epicfight.skill.Skill;
-import yesman.epicfight.skill.SkillContainer;
-import yesman.epicfight.skill.SkillSlots;
-import yesman.epicfight.world.damagesource.StunType;
 
 public class FireTachiCombos extends BaseComboBuilder {
 
@@ -58,7 +43,7 @@ public class FireTachiCombos extends BaseComboBuilder {
 
 
 
-        return registryWorker.build("fire_tachi_combo_skill", ComboBasicAttack::new, ComboBasicAttack
+        return registryWorker.build("fire_tachi_combo_skill", builder -> new ExtendedComboBasicAttack(builder, root), ExtendedComboBasicAttack
                 .createComboBasicAttack()
                 .setCombo(root)
                 .setMaxProtectTime(22)

@@ -96,7 +96,7 @@ public class ItemInfusionRecipe extends AbstractFusionRecipe {
 
     @Override
     public ItemStack getResultItem(RegistryAccess registryAccess) {
-        return output;
+        return output.copy();
     }
 
     @Override
