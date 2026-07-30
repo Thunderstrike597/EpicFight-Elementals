@@ -62,6 +62,7 @@ public class EpicFightElementals {
 
         ElementType.ENUM_MANAGER.registerEnumCls(MODID, ElementTypes.class);
 
+
     }
     public static void RegisterWeaponType(WeaponCapabilityPresetRegistryEvent event) {
         event.getTypeEntry().put(new ResourceLocation(MODID, "elemental_tachi"), EFEWeaponCapabilityPresets.ELEMENTAL_TACHI);

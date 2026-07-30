@@ -7,7 +7,7 @@
   "mixins": [
   ],
   "client": [
-    "MixinTrailInfo"
+    "MixinRenderItemBase"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -52,7 +52,7 @@ public class ElementalInnateSkill extends HybridSkill {
 
         if(holder != null){
             if(holder.getRangedSpell() != null){
-                holder.getRangedSpell().castSpell(executor, mainHandStack);
+                //holder.getRangedSpell().castSpell(executor, mainHandStack);
             }
         }
     }
