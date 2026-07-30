@@ -27,6 +27,7 @@ public class ElementalSpellRegistry {
 
     public static final RegistryObject<AbstractElementalSpell> FIRE_SLASH;
     public static final RegistryObject<AbstractElementalSpell> FIRE_BOLT;
+    public static final RegistryObject<AbstractElementalSpell> FIRE_BALL;
 
     public static final RegistryObject<AbstractElementalSpell> ICE_SLASH;
     public static final RegistryObject<AbstractElementalSpell> ICE_BOLT;
@@ -60,6 +61,9 @@ public class ElementalSpellRegistry {
         ).build()));
         FIRE_BOLT = registerSpell(new RangedElementalSpell(ElementalProperties.of(
                 createPair("fire_bolt", "Fire Bolt"), SpellRegistry.FIREBOLT_SPELL, ElementTypes.FIRE
+        ).build()));
+        FIRE_BALL = registerSpell(new RangedElementalSpell(ElementalProperties.of(
+                createPair("fire_ball", "Fire Ball"), SpellRegistry.FIREBALL_SPELL, ElementTypes.FIRE
         ).build()));
         ELECTRIC_SLASH = registerSpell(new MeleeElementalSpell(ElementalProperties.of(
                 createPair("lightning_slash", "Lightning Slash"), SpellRegistry.SHOCKWAVE_SPELL, ElementTypes.LIGHTNING

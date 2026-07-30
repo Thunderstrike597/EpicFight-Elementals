@@ -22,9 +22,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import org.jline.utils.Log;
 
 import javax.annotation.Nullable;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class ElementalCapability implements IElementalCapability {
@@ -52,7 +55,7 @@ public class ElementalCapability implements IElementalCapability {
     }
 
     @Override
-    public SpellSetResult setImbuedElemental(ItemStack stack, @org.jetbrains.annotations.Nullable AbstractElementalSpell elemental, boolean force, ServerPlayer serverPlayer) {
+    public SpellSetResult setImbuedElemental(ItemStack stack, @Nullable AbstractElementalSpell elemental, boolean force, ServerPlayer serverPlayer) {
         SpellSetResult result = holder.setImbuedElemental(elemental, force);
         if(isItemValid(stack)){
             this.updateElementalToPlayer(stack, serverPlayer);
@@ -101,7 +104,7 @@ public class ElementalCapability implements IElementalCapability {
     public Optional<? extends AbstractElementalSpell> getImbuedElemental(ItemStack stack, SpellAttackType type) {
         IElementalCapability elemental = EFECapabilities.getElementalCapability(stack);
         if (elemental != null) {
-            return type == SpellAttackType.MELEE ? elemental.getElementalHolder().getStrikeSpell() :  elemental.getElementalHolder().getRangedSpell();
+            return type == SpellAttackType.MELEE ? elemental.getElementalHolder().getCurrentStrikeSpell() :  elemental.getElementalHolder().getCurrentRangedSpell();
         }
         return Optional.empty();
     }
@@ -118,8 +121,8 @@ public class ElementalCapability implements IElementalCapability {
         List<Component> tooltip = event.getToolTip();
         int index = 1; // right after the item name at index 0
         Optional<ElementType> elementType = getElementalHolder().getElementType();
-        Optional<MeleeElementalSpell> strikeSpellHolder = getElementalHolder().getStrikeSpell();
-        Optional<RangedElementalSpell> rangedSpellHolder = getElementalHolder().getRangedSpell();
+        Optional<MeleeElementalSpell> strikeSpellHolder = getElementalHolder().getCurrentStrikeSpell();
+        Optional<RangedElementalSpell> rangedSpellHolder = getElementalHolder().getCurrentRangedSpell();
 
         if (elementType.isPresent())
             tooltip.add(index++, elementType.get().getFormattedDisplayName()); // e.g. colored "Fire" / "Frost"
@@ -136,13 +139,17 @@ public class ElementalCapability implements IElementalCapability {
 
     @Override
     public void updateElementalToAll(ItemStack stack) {
-        EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack, false));
+        EFEPacketHandler.sendToAll(new ClientSyncElementalPacket(holder, stack, -1));
     }
 
     @Override
     public void updateElementalToPlayer(ItemStack stack, ServerPlayer serverPlayer) {
-        EFEPacketHandler.sendToPlayer(new ClientSyncElementalPacket(holder, stack, true), serverPlayer);
-
+        for (int i = 0; i < serverPlayer.getInventory().getContainerSize(); i++) {
+            if (ItemStack.matches(serverPlayer.getInventory().getItem(i), stack)) {
+                EFEPacketHandler.sendToPlayer(new ClientSyncElementalPacket(holder, stack, i), serverPlayer);
+                return;
+            }
+        }
     }
 
     @Override
@@ -170,22 +177,27 @@ public class ElementalCapability implements IElementalCapability {
     @Override
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
-        if(holder.elementType != null){
-            tag.putString("ElementType", holder.elementType.toString());
-        }
-        if (holder.getStrikeSpell().isPresent()) {
-            ResourceLocation key = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getStrikeSpell().get());
+        for (int i = 0; i < holder.getElementalHolders().size(); i++) {
+            tag.putInt("MaxElementalSize", holder.getElementalHolders().size());
 
-            if (key != null) {
-                tag.putString("ImbuedElemental", key.toString());
+            ElementalSpellHolder.Holder spellHolder = holder.getElementalHolders().get(i);
+            if (spellHolder.elementType != null) {
+                tag.putString("ElementType-Index-" + i, spellHolder.elementType.toString());
             }
+            if (holder.getCurrentStrikeSpell().isPresent()) {
+                ResourceLocation key = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getCurrentStrikeSpell().get());
 
-        }
-        if(holder.getRangedSpell().isPresent()){
-            ResourceLocation keyRanged = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getRangedSpell().get());
+                if (key != null) {
+                    tag.putString("ImbuedElemental-Index-" + i, key.toString());
+                }
 
-            if(keyRanged != null){
-                tag.putString("ImbuedElementalRanged", keyRanged.toString());
+            }
+            if (holder.getCurrentRangedSpell().isPresent()) {
+                ResourceLocation keyRanged = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getCurrentRangedSpell().get());
+
+                if (keyRanged != null) {
+                    tag.putString("ImbuedElementalRanged-Index-" + i, keyRanged.toString());
+                }
             }
         }
         return tag;
@@ -193,13 +205,63 @@ public class ElementalCapability implements IElementalCapability {
 
     @Override
     public void deserializeNBT(CompoundTag tag) {
+        if(!tag.contains("MaxElementalSize")) {
+            setDefaultHolder(tag);
+        }
+        else {
+            int maxSize = tag.getInt("MaxElementalSize");
+            Map<Integer, ElementalSpellHolder.Holder> holderMap = new HashMap<>();
+            for (int i = 0; i < maxSize; i++) {
+                ElementType type = ElementTypes.NONE;
+                MeleeElementalSpell spell1 = null;
+                RangedElementalSpell spell2 = null;
+                if (tag.contains("ElementType-Index-" + i)) {
+                    String element = tag.getString("ElementType-Index-" + i);
+                    if (!element.isEmpty()) {
+                        try {
+                            type = ElementTypes.valueOf(element);
+                        } catch (IllegalArgumentException e) {
+                            Log.info("Element not Found Reverting to 'NONE'");
+                        }
+                    }
+                }
+                if (tag.contains("ImbuedElemental-Index-" + i)) {
+                    ResourceLocation key = ResourceLocation.tryParse(tag.getString("ImbuedElemental-Index-" + i));
+
+
+                    AbstractElementalSpell abstractElementalSpell = key != null
+                            ? ElementalSpellRegistry.REGISTRY.get().getValue(key)
+                            : null;
+                    if (abstractElementalSpell instanceof MeleeElementalSpell meleeElementalSpell)
+                        spell1 = meleeElementalSpell;
+
+                } else {
+                    this.holder.setCurrentStrikeSpell(null);
+                }
+                if (tag.contains("ImbuedElementalRanged-Index-" + i)) {
+                    ResourceLocation keyRanged = ResourceLocation.tryParse(tag.getString("ImbuedElementalRanged-Index-" + i));
+                    AbstractElementalSpell abstractRangedElementalSpell = keyRanged != null
+                            ? ElementalSpellRegistry.REGISTRY.get().getValue(keyRanged)
+                            : null;
+                    if (abstractRangedElementalSpell instanceof RangedElementalSpell rangedElementalSpell)
+                        spell2 = rangedElementalSpell;
+                }
+                ElementalSpellHolder.Holder finalHolder = new ElementalSpellHolder.Holder(type, spell1, spell2);
+                holderMap.put(i,finalHolder);
+            }
+            holder.spellHolders = holderMap;
+        }
+    }
+
+    private void setDefaultHolder(CompoundTag tag) {
+        ElementalSpellHolder.Holder spellHolder = this.holder.getHoldFromIndex(0);
         if (tag.contains("ElementType")) {
             String element = tag.getString("ElementType");
-            if(!element.isEmpty()) {
+            if (!element.isEmpty()) {
                 try {
-                    this.holder.elementType = ElementTypes.valueOf(element);
+                    spellHolder.elementType = ElementTypes.valueOf(element);
                 } catch (IllegalArgumentException e) {
-                    this.holder.elementType = null;
+                    spellHolder.elementType = null;
                 }
             }
         }
@@ -207,21 +269,21 @@ public class ElementalCapability implements IElementalCapability {
             ResourceLocation key = ResourceLocation.tryParse(tag.getString("ImbuedElemental"));
 
 
-           AbstractElementalSpell abstractElementalSpell = key != null
+            AbstractElementalSpell abstractElementalSpell = key != null
                     ? ElementalSpellRegistry.REGISTRY.get().getValue(key)
                     : null;
-            if(abstractElementalSpell instanceof MeleeElementalSpell meleeElementalSpell)
-                this.holder.setStrikeSpell(meleeElementalSpell);
+            if (abstractElementalSpell instanceof MeleeElementalSpell meleeElementalSpell)
+                this.holder.setCurrentStrikeSpell(meleeElementalSpell);
 
         } else {
-            this.holder.setStrikeSpell(null);
+            this.holder.setCurrentStrikeSpell(null);
         }
-        if(tag.contains("ImbuedElementalRanged")){
+        if (tag.contains("ImbuedElementalRanged")) {
             ResourceLocation keyRanged = ResourceLocation.tryParse(tag.getString("ImbuedElementalRanged"));
             AbstractElementalSpell abstractRangedElementalSpell = keyRanged != null
                     ? ElementalSpellRegistry.REGISTRY.get().getValue(keyRanged)
                     : null;
-            if(abstractRangedElementalSpell instanceof RangedElementalSpell rangedElementalSpell)
+            if (abstractRangedElementalSpell instanceof RangedElementalSpell rangedElementalSpell)
                 this.holder.setRangedSpell(rangedElementalSpell);
         }
     }

@@ -1,5 +1,6 @@
 package net.kenji.epic_fight_elementals.api;
 
+import com.mojang.datafixers.util.Pair;
 import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.api.enums.SpellAttackType;
 import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
@@ -9,134 +10,232 @@ import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElemental
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
 import net.kenji.epic_fight_elementals.network.ClientSyncElementalPacket;
+import net.kenji.epic_fight_elementals.registry.ElementalModifierRegistry;
 import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
+import java.util.*;
 
 public class ElementalSpellHolder {
     public final IElementalCapability elementalCapability;
-    public ElementType elementType = ElementTypes.NONE;
 
-    private @Nullable MeleeElementalSpell strikeSpell;
-    private @Nullable RangedElementalSpell rangedSpell;
+
+    public static class Holder{
+        public ElementType elementType;
+        private @NotNull Pair<MeleeElementalSpell, RangedElementalSpell> elementalSpellPair;
+
+        public Holder(ElementType elementType, MeleeElementalSpell meleeElementalSpell, RangedElementalSpell rangedElementalSpell){
+            if(elementType == null){
+                this.elementType = ElementTypes.NONE;
+            }
+            else this.elementType = elementType;
+
+            this.elementalSpellPair = new Pair<>(meleeElementalSpell, rangedElementalSpell);
+        }
+        public MeleeElementalSpell getStrikeSpell(){
+            return elementalSpellPair.getFirst();
+        }
+        public RangedElementalSpell getRangedSpell(){
+            return elementalSpellPair.getSecond();
+        }
+        public void setStrikeSpell(MeleeElementalSpell spell){
+            RangedElementalSpell spell2 = elementalSpellPair.getSecond();
+            elementalSpellPair = new Pair<>(spell, spell2);
+        }
+        public void setRangedSpell(RangedElementalSpell spell){
+            MeleeElementalSpell spell1 = elementalSpellPair.getFirst();
+            elementalSpellPair = new Pair<>(spell1, spell);
+        }
+        public void setElementType(ElementType type){
+            elementType = type;
+        }
+
+    }
+    public Map<Integer,Holder> spellHolders = new HashMap<>();
+
+
+
+    private int currentElementalIndex = 0;
+
+    private AbstractElementalSpellModifier elementalModifier;
 
     public ElementalSpellHolder(@NotNull IElementalCapability elementalCapability){
         this.elementalCapability = elementalCapability;
+        spellHolders.put(0, new Holder(ElementTypes.NONE, null, null));
     }
 
-    ElementalSpellHolder(@NotNull IElementalCapability elementalCapability, MeleeElementalSpell strikeSpell,
-                         RangedElementalSpell rangedSpell,
-                         ElementType elementType){
-        this.strikeSpell = strikeSpell;
-        this.rangedSpell = rangedSpell;
-        this.elementType = elementType;
+    ElementalSpellHolder(@NotNull IElementalCapability elementalCapability,
+                         Map<Integer,Holder> spellHolders,
+                         AbstractElementalSpellModifier elementalModifier){
+        this.spellHolders = spellHolders;
         this.elementalCapability = elementalCapability;
+        this.elementalModifier = elementalModifier;
+    }
+
+    public Map<Integer, Holder> getElementalHolders(){
+        return spellHolders;
+    }
+
+    public void addElementalEntry(int entryIndex, Holder holder) {
+        if(entryIndex < 1 || (elementalModifier != null && elementalModifier.getModifierLevel() >= entryIndex))
+            spellHolders.put(entryIndex, holder);
+    }
+    public int getCurrentElementalIndex(){
+        if(currentElementalIndex < spellHolders.size()){
+            return currentElementalIndex;
+        }
+        else{
+            return spellHolders.size() - 1;
+        }
+    }
+    public Holder getHoldFromIndex(int i){
+      return spellHolders.getOrDefault(i, spellHolders.getOrDefault(0, new Holder(ElementTypes.NONE,null, null)));
+    }
+    public Holder getCurrentHolder(){
+        return getHoldFromIndex(getCurrentElementalIndex());
     }
 
     public AbstractElementalSpell getSpellFromType(SpellAttackType type){
         AbstractElementalSpell result = null;
         switch (type){
-            case MELEE -> result = this.strikeSpell;
-            case RANGED -> result = this.rangedSpell;
+            case MELEE -> result = getCurrentHolder().elementalSpellPair.getFirst();
+            case RANGED -> result = getCurrentHolder().elementalSpellPair.getSecond();
         }
         return result;
     }
 
     public boolean hasSpell(AbstractElementalSpell spell){
-       return spell == strikeSpell || spell == rangedSpell;
+       return spell == getCurrentHolder().elementalSpellPair.getFirst() || spell == getCurrentHolder().elementalSpellPair.getSecond();
     }
 
     public String getElementalSpellNameOrEmpty(AbstractElementalSpell spell){
       return spell != null ? spell.getElementalId() : "";
     }
-    public int getElementId(){
-        if(elementType == null)return ElementTypes.NONE.universalOrdinal();
-        return elementType.universalOrdinal();
+    public int getElementIdFromIndex(int i){
+        if(getHoldFromIndex(i).elementType == null)
+            return ElementTypes.NONE.universalOrdinal();
+        return getHoldFromIndex(i).elementType.universalOrdinal();
+    }
+    public int getElementId(Holder holder){
+        return holder.elementType.universalOrdinal();
     }
     public boolean isElemental(){
-        return elementType != null && elementType != ElementTypes.NONE;
+        for(Holder holders : spellHolders.values()){
+            if(holders.elementType != null && holders.elementType != ElementTypes.NONE){
+                return true;
+            }
+        }
+        return false;
     }
 
     public void writeToBuf(ClientSyncElementalPacket packet, FriendlyByteBuf buf){
-        var spellName1 = getElementalSpellNameOrEmpty(strikeSpell);
-        var spellName2 = getElementalSpellNameOrEmpty(rangedSpell);
-        var typeId = getElementId();
-        var isPlayer = packet.isPlayer();
-        buf.writeUtf(spellName1);
-        buf.writeUtf(spellName2);
-        buf.writeInt(typeId);
+        buf.writeInt(packet.holder().spellHolders.size());
+
+        for(Holder holder : packet.holder().spellHolders.values()){
+            var spellName1 = getElementalSpellNameOrEmpty(holder.elementalSpellPair.getFirst());
+            var spellName2 = getElementalSpellNameOrEmpty(holder.elementalSpellPair.getSecond());
+            var typeId = getElementId(holder);
+            buf.writeUtf(spellName1);
+            buf.writeUtf(spellName2);
+            buf.writeInt(typeId);
+        }
+
+
+        var slot = packet.forSlot();
+        var modifierId = packet.holder().elementalModifier != null ? packet.holder().elementalModifier.getIdentifier() : "";
+
+
         buf.writeItemStack(packet.stack(), false);
-        buf.writeBoolean(isPlayer);
+        buf.writeInt(slot);
+        buf.writeUtf(modifierId);
     }
     public static ClientSyncElementalPacket readFromBytes(FriendlyByteBuf buf){
-        var spellName1 = buf.readUtf();
-        var spellName2 = buf.readUtf();
-        var typeId = buf.readInt();
+        var size = buf.readInt();
+        Map<Integer,Holder> holders = new HashMap<>();
+        for(int i = 0; i < size; i++){
+            var spellName1 = buf.readUtf();
+            var spellName2 = buf.readUtf();
+            var typeId = buf.readInt();
+            MeleeElementalSpell meleeSpell = MeleeElementalSpell.spellFromName(spellName1);
+            RangedElementalSpell rangedSpell = RangedElementalSpell.spellFromName(spellName2);
+
+            ElementType type = ElementType.ENUM_MANAGER.get(typeId);
+            holders.put(i, new Holder(type, meleeSpell, rangedSpell));
+        }
+
         var itemStack = buf.readItem();
-        var isPlayer = buf.readBoolean();
+        var slot = buf.readInt();
+        var modifierId = buf.readUtf();
 
-        MeleeElementalSpell meleeSpell = MeleeElementalSpell.spellFromName(spellName1);
-        RangedElementalSpell rangedSpell = RangedElementalSpell.spellFromName(spellName2);
 
-        ElementType type = ElementType.ENUM_MANAGER.get(typeId);
         IElementalCapability elementalCap = EFECapabilities.getElementalCapability(itemStack);
 
-        ElementalSpellHolder holder = new ElementalSpellHolder(elementalCap, meleeSpell, rangedSpell, type);
+        AbstractElementalSpellModifier modifier = ElementalModifierRegistry.getSpellFromRegistryName(modifierId);
 
-        return new ClientSyncElementalPacket(holder, itemStack, isPlayer);
+        ElementalSpellHolder holder = new ElementalSpellHolder(elementalCap, holders, modifier);
+
+        return new ClientSyncElementalPacket(holder, itemStack, slot);
     }
 
     public Optional<ElementType> getElementType() {
-        return Optional.ofNullable(elementType);
+        return Optional.ofNullable(spellHolders.getOrDefault(currentElementalIndex, new Holder(ElementTypes.NONE, null, null)).elementType);
+    }
+    public Optional<ElementType> getElementTypeByIndex(int index) {
+        return Optional.ofNullable(spellHolders.getOrDefault(index, new Holder(ElementTypes.NONE, null, null)).elementType);
     }
 
-    public Optional<MeleeElementalSpell> getStrikeSpell() {
-        return Optional.ofNullable(strikeSpell);
+    public Optional<MeleeElementalSpell> getCurrentStrikeSpell() {
+        return Optional.ofNullable(getCurrentHolder().elementalSpellPair.getFirst());
     }
-
-    public void setStrikeSpell(@Nullable MeleeElementalSpell strikeSpell) {
-        this.strikeSpell = strikeSpell;
+    public Optional<MeleeElementalSpell> getStrikeSpellByIndex(int index) {
+        return Optional.ofNullable(getHoldFromIndex(index).elementalSpellPair.getFirst());
+    }
+    public void setCurrentStrikeSpell(@Nullable MeleeElementalSpell strikeSpell) {
+        this.getCurrentHolder().setStrikeSpell(strikeSpell);
     }
 
     public void setRangedSpell(@Nullable RangedElementalSpell rangedSpell) {
-        this.rangedSpell = rangedSpell;
+        this.getCurrentHolder().setRangedSpell(rangedSpell);
     }
 
-    public void setElementType(ElementTypes elementTypes) {
-        this.elementType = elementTypes;
+    public void setElementType(ElementTypes elementType) {
+        this.getCurrentHolder().setElementType(elementType);
     }
 
-    public Optional<RangedElementalSpell> getRangedSpell() {
-        return Optional.ofNullable(rangedSpell);
+    public Optional<RangedElementalSpell> getCurrentRangedSpell() {
+        return Optional.ofNullable(getCurrentHolder().elementalSpellPair.getSecond());
     }
-
+    public Optional<RangedElementalSpell> getRangedSpellByIndex(int index) {
+        return Optional.ofNullable(getHoldFromIndex(index).elementalSpellPair.getSecond());
+    }
     public SpellSetResult setImbuedElemental(@Nullable AbstractElementalSpell elemental, boolean force) {
         if(elemental != null) {
-            if((strikeSpell == null && rangedSpell == null) || (elementType == null || elementType == ElementTypes.NONE)){
-                this.elementType = elemental.elementalProperties.elementType;
+            Holder holder = getHoldFromIndex(currentElementalIndex);
+
+            if((holder.getStrikeSpell() == null && holder.getRangedSpell() == null) || (holder.elementType == null || holder.elementType == ElementTypes.NONE)){
+                holder.elementType = elemental.elementalProperties.elementType;
             }
 
             if(elemental instanceof MeleeElementalSpell meleeElementalSpell){
-                if(meleeElementalSpell.elementalProperties.elementType == elementType || force) {
-                    strikeSpell = meleeElementalSpell;
-                    elementType = meleeElementalSpell.elementalProperties.elementType;
+                if(meleeElementalSpell.elementalProperties.elementType == holder.elementType || force) {
+                    holder.setStrikeSpell(meleeElementalSpell);
+                    holder.elementType = meleeElementalSpell.elementalProperties.elementType;
 
-                    if(rangedSpell != null && rangedSpell.elementalProperties.elementType != elementType){
-                        rangedSpell = null;
+                    if(holder.getRangedSpell() != null && holder.getRangedSpell().elementalProperties.elementType != holder.elementType){
+                        holder.setRangedSpell(null);
                     }
                     return SpellSetResult.SUCCESSFUL;
                 }
                 else return SpellSetResult.FAILED;
             }else if(elemental instanceof RangedElementalSpell rangedElementalSpell){
-                if(rangedElementalSpell.elementalProperties.elementType == elementType || force) {
-                    rangedSpell = rangedElementalSpell;
-                    elementType = rangedElementalSpell.elementalProperties.elementType;
+                if(rangedElementalSpell.elementalProperties.elementType == holder.elementType || force) {
+                    holder.setRangedSpell(rangedElementalSpell);
+                    holder.elementType = rangedElementalSpell.elementalProperties.elementType;
 
-                    if(strikeSpell != null && strikeSpell.elementalProperties.elementType != elementType){
-                        strikeSpell = null;
+                    if(holder.getStrikeSpell() != null && holder.getStrikeSpell().elementalProperties.elementType != holder.elementType){
+                        holder.setStrikeSpell(null);
                     }
                     return SpellSetResult.SUCCESSFUL;
                 }
@@ -150,51 +249,22 @@ public class ElementalSpellHolder {
 
         AbstractElementalSpell spell = ElementalSpellRegistry.getSpellFromRegistryName(spellId);
 
-
-        if(spell != null) {
-            if((this.strikeSpell == null && this.rangedSpell == null) || (elementType == null || elementType == ElementTypes.NONE)){
-                this.elementType = spell.elementalProperties.elementType;
-            }
-
-            if(spell instanceof MeleeElementalSpell meleeElementalSpell){
-                if(meleeElementalSpell.elementalProperties.elementType == elementType || force) {
-                    this.strikeSpell = meleeElementalSpell;
-                    elementType = meleeElementalSpell.elementalProperties.elementType;
-
-                    if(rangedSpell != null && rangedSpell.elementalProperties.elementType != elementType){
-                        rangedSpell = null;
-                    }
-                    return SpellSetResult.SUCCESSFUL;
-                }
-                else return SpellSetResult.FAILED;
-            }else if(spell instanceof RangedElementalSpell rangedElementalSpell){
-                if(rangedElementalSpell.elementalProperties.elementType == elementType || force) {
-                    rangedSpell = rangedElementalSpell;
-                    elementType = rangedElementalSpell.elementalProperties.elementType;
-
-                    if(this.strikeSpell != null && this.strikeSpell.elementalProperties.elementType != elementType){
-                        this.strikeSpell = null;
-                    }
-                    return SpellSetResult.SUCCESSFUL;
-                }
-                else return SpellSetResult.FAILED;
-            }
-        }
-        return SpellSetResult.PASS;
+        return setImbuedElemental(spell, force);
     }
 
     public SpellSetResult removeElemental(SpellAttackType type){
         SpellSetResult result = SpellSetResult.PASS;
+        Holder holder = getHoldFromIndex(currentElementalIndex);
         switch (type){
             case MELEE -> {
-                if(strikeSpell != null) {
-                    this.strikeSpell = null;
+                if(holder.getStrikeSpell() != null) {
+                    holder.setStrikeSpell(null);
                     result = SpellSetResult.SUCCESSFUL;
                 }
             }
             case RANGED ->{
-                if(rangedSpell != null) {
-                    this.rangedSpell = null;
+                if(holder.getRangedSpell() != null) {
+                    holder.setRangedSpell(null);
                     return SpellSetResult.SUCCESSFUL;
                 }
             }

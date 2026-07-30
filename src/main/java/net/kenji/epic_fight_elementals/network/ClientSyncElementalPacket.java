@@ -13,7 +13,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record ClientSyncElementalPacket(ElementalSpellHolder holder, ItemStack stack, boolean isPlayer) {
+public record ClientSyncElementalPacket(ElementalSpellHolder holder, ItemStack stack, int forSlot) {
 
 
     // Encode: Write data to buffer
@@ -41,9 +41,11 @@ public record ClientSyncElementalPacket(ElementalSpellHolder holder, ItemStack s
         if (player == null) return;
 
 
-        if(packet.isPlayer) {
-            for (ItemStack real : player.getInventory().items) {
-                if (ItemStack.matches(real, packet.stack)) {
+        if(packet.forSlot != -1) {
+            var inv = player.getInventory();
+            for (int slot = 0; slot < inv.items.size(); slot++) {
+                ItemStack real = inv.items.get(slot);
+                if (real.getItem() == packet.stack.getItem()) { // identity by item type only
                     IElementalCapability cap = EFECapabilities.getElementalCapability(real);
                     if (cap != null) cap.setHolder(packet.holder());
                 }

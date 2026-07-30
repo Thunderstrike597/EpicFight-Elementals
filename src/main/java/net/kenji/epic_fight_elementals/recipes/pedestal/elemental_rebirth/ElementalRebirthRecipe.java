@@ -108,8 +108,8 @@ public class ElementalRebirthRecipe extends AbstractFusionRecipe {
         IElementalCapability elementalCapability = EFECapabilities.getElementalCapability(mainItem);
         if (elementalCapability == null) return false;
 
-        Optional<MeleeElementalSpell> strikeSpell = elementalCapability.getElementalHolder().getStrikeSpell();
-        Optional<RangedElementalSpell> rangedSpell = elementalCapability.getElementalHolder().getRangedSpell();
+        Optional<MeleeElementalSpell> strikeSpell = elementalCapability.getElementalHolder().getCurrentStrikeSpell();
+        Optional<RangedElementalSpell> rangedSpell = elementalCapability.getElementalHolder().getCurrentRangedSpell();
 
         if(container.getMainEntity() == null) return false;
         if(container.getMainEntity().getRingPedestals()[0] == null)return false;

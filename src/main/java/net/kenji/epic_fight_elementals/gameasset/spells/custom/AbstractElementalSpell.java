@@ -55,7 +55,7 @@ public abstract class AbstractElementalSpell implements ITranslatableProperty {
 
     @Override
     public String getTranslationKey() {
-        return "efe.elementals." + elementalProperties.elementalName;
+        return getTranslationKeyPre() + getTranslationKeyPost();
     }
     @Override
     public String getTranslationValue() {

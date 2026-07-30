@@ -23,12 +23,12 @@ public class ElementalRune extends AbstractRune {
         if(elementalCapability == null) return null;
 
         SpellAttackType attackType = null;
-        if(elementalCapability.getElementalHolder().getStrikeSpell().isPresent()){
+        if(elementalCapability.getElementalHolder().getCurrentStrikeSpell().isPresent()){
             attackType = SpellAttackType.getEnumByClass(
-                    elementalCapability.getElementalHolder().getStrikeSpell().get().getClass());
-        } else if(elementalCapability.getElementalHolder().getRangedSpell().isPresent()){
+                    elementalCapability.getElementalHolder().getCurrentStrikeSpell().get().getClass());
+        } else if(elementalCapability.getElementalHolder().getCurrentRangedSpell().isPresent()){
             attackType = SpellAttackType.getEnumByClass(
-                    elementalCapability.getElementalHolder().getRangedSpell().get().getClass());
+                    elementalCapability.getElementalHolder().getCurrentRangedSpell().get().getClass());
         }
         if(attackType == null) return null;
 
