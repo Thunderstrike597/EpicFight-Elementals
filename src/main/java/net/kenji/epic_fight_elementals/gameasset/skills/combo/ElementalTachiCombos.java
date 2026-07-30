@@ -1,4 +1,4 @@
-package net.kenji.epic_fight_elementals.gameasset.skills;
+package net.kenji.epic_fight_elementals.gameasset.skills.combo;
 
 import com.hm.efn.comboevents.condition.state.EFNAirborneCondition;
 import com.hm.efn.gameasset.EFNAnimations;
@@ -7,12 +7,10 @@ import com.p1nero.invincible.api.skill.ComboNode;
 import com.p1nero.invincible.conditions.SprintingCondition;
 import net.kenji.epic_fight_elementals.api.basegameassets.BaseComboBuilder;
 import net.kenji.epic_fight_elementals.api.basegameassets.ExtendedComboBasicAttack;
-import net.minecraft.resources.ResourceLocation;
 import yesman.epicfight.api.forgeevent.SkillBuildEvent;
-import yesman.epicfight.main.EpicFightMod;
 import yesman.epicfight.skill.Skill;
 
-public class FireTachiCombos extends BaseComboBuilder {
+public class ElementalTachiCombos extends BaseComboBuilder {
 
 
     public static Skill buildSkills(SkillBuildEvent.ModRegistryWorker registryWorker) {
@@ -49,6 +47,6 @@ public class FireTachiCombos extends BaseComboBuilder {
                 .setMaxProtectTime(22)
                 .setMaxPressTime(20)
                 .setReserveTime(16)
-                .setShouldDrawGui(false).setSkillTextureLocation(ResourceLocation.fromNamespaceAndPath(EpicFightMod.MODID, String.format("textures/gui/skills/weapon_innate/relentless_combo.png"))));
+                .setShouldDrawGui(false));
     }
 }

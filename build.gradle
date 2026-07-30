@@ -203,6 +203,7 @@ dependencies {
     implementation fg.deobf("curse.maven:packet-fixer-689467:7221527")
 
     implementation fg.deobf("curse.maven:configured-457570:5180900")
+    implementation("net.kenji:invincible_extended_weapon_cap_lib:1.0.0")
 
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))

@@ -5,13 +5,11 @@ import com.p1nero.invincible.api.skill.ComboNode;
 
 import com.p1nero.invincible.skill.ComboBasicAttack;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
-import org.jline.utils.Log;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.property.AnimationProperty;
 import yesman.epicfight.api.animation.types.AttackAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.utils.TimePairList;
-import yesman.epicfight.data.conditions.Condition;
 import yesman.epicfight.skill.Skill;
 import yesman.epicfight.skill.SkillContainer;
 import yesman.epicfight.skill.SkillSlots;
@@ -86,7 +84,7 @@ public abstract class BaseComboBuilder {
                     ((entityPatch, target, invinciblePlayer) -> {
                         Skill skill = entityPatch.getSkill(SkillSlots.WEAPON_INNATE).getSkill();
                         if (skill instanceof ComboBasicAttack comboAttack) {
-                            SkillContainer container = entityPatch.getSkill(EpicFightElementalsSkills.FIRE_TACHI_SKILL);
+                            SkillContainer container = entityPatch.getSkill(EpicFightElementalsSkills.ELEMENTAL_TACHI_COMBOS);
 
                             if(container != null){
                                 comboAttack.executeNodeOnServer(container, followUpCombo, 1, 1);
