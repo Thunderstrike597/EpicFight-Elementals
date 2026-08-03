@@ -34,12 +34,17 @@ public class AbstractElementalWeapon extends WeaponItem implements ITranslatable
     @Override
     public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
         super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
+        if(pStack.getItem() != this) return;
+
         if(!wasSelected && pIsSelected){
             onWeaponChanged(pStack);
             wasSelected = true;
         }else if(!pIsSelected){
             wasSelected = false;
         }
+        if(!pIsSelected)
+            pStack.getOrCreateTag().putString("inSheath", "inSheath");
+        else  pStack.getOrCreateTag().remove("inSheath");
     }
 
     public void onWeaponChanged(ItemStack stack){

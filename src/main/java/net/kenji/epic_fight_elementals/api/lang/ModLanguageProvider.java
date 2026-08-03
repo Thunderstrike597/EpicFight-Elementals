@@ -4,10 +4,12 @@ import net.kenji.epic_fight_elementals.EpicFightElementals;
 import net.kenji.epic_fight_elementals.api.ITranslatableItem;
 import net.kenji.epic_fight_elementals.registry.ElementalSpellRegistry;
 import net.kenji.epic_fight_elementals.registry.ModItems;
+import net.kenji.invincible_extended_weapon_cap_lib.api.interfaces.ITranslatableSkill;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.data.LanguageProvider;
+import yesman.epicfight.api.data.reloader.SkillManager;
 
 public class ModLanguageProvider extends LanguageProvider {
 
@@ -30,6 +32,21 @@ public class ModLanguageProvider extends LanguageProvider {
 
         ElementalSpellRegistry.REGISTRY.get().getEntries().forEach(elemental -> {
             add(elemental.getValue().getTranslationKey(), elemental.getValue().getTranslationValue());
+        });
+        SkillManager.getSkillRegistry().getValues().forEach((skill) ->{
+            String skillName = skill.getTranslationKey();
+            String skillTooltip = skill.getTranslationKey() + ".tooltip";
+            String skillTooltipExtra = skill.getTranslationKey() + ".tooltip.extra";
+            if(skill instanceof ITranslatableSkill translatableSkill){
+
+                String name = translatableSkill.getSkillTranslationValue();
+                String tooltip = translatableSkill.getSkillTooltip();
+                String tooltipExtra = translatableSkill.getSkillTooltipExtra();
+                add(skillName, name);
+                add(skillTooltip, tooltip);
+                add(skillTooltipExtra, tooltipExtra);
+            }
+
         });
 
         /// TODO: MOD CONTAINS NO ENTITIES YET!!

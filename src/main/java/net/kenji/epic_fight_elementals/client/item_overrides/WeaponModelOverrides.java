@@ -37,12 +37,13 @@ public class WeaponModelOverrides extends ItemOverrides {
 
     private final ResourceLocation mainObjLocation;
     private final ResourceLocation sheathObjLocation;
+    private final ResourceLocation inSheathObjLocation;
 
     Map<ItemDisplayContext, BakedModel> perspectives;
 
     public WeaponModelOverrides(IGeometryBakingContext context, ModelBaker baker,
                                 Function<Material, TextureAtlasSprite> spriteGetter,
-                                ModelState modelState, ResourceLocation guiModelLocation, ResourceLocation mainObjLocation, ResourceLocation sheathObjLocation,Map<ItemDisplayContext, BakedModel> perspectives) {
+                                ModelState modelState, ResourceLocation guiModelLocation, ResourceLocation mainObjLocation, ResourceLocation sheathObjLocation, ResourceLocation inSheathObjLocation,Map<ItemDisplayContext, BakedModel> perspectives) {
         this.context = context;
         this.baker = baker;
         this.spriteGetter = spriteGetter;
@@ -51,6 +52,7 @@ public class WeaponModelOverrides extends ItemOverrides {
         this.mainObjLocation = mainObjLocation;
         this.perspectives = perspectives;
         this.sheathObjLocation = sheathObjLocation;
+        this.inSheathObjLocation = inSheathObjLocation;
     }
 
     @Override
@@ -58,9 +60,12 @@ public class WeaponModelOverrides extends ItemOverrides {
     public BakedModel resolve(BakedModel baseModel, ItemStack stack,
                               @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
         String sheathTag = stack.getOrCreateTag().getString("sheath");
+        String inSheathTag = stack.getOrCreateTag().getString("inSheath");
+
         String mltVariant = getTextureVariantFromStack(stack);
 
-        ResourceLocation modelId = sheathTag.isEmpty() ? this.mainObjLocation : this.sheathObjLocation;
+        ResourceLocation modelId = !sheathTag.isEmpty() ? this.sheathObjLocation : !inSheathTag.isEmpty() ? this.inSheathObjLocation : this.mainObjLocation ;
+
         String mltId = mltVariant.isEmpty() ? null : mltVariant;
         return modelCache.computeIfAbsent(modelId, (location) -> bakeObjModel(location, mltId));
     }

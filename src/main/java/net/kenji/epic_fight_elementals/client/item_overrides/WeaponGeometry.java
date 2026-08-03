@@ -85,7 +85,7 @@ public class WeaponGeometry implements IUnbakedGeometry<WeaponGeometry> {
             }
         }
 
-        WeaponModelOverrides customOverrides = new WeaponModelOverrides(context, baker, spriteGetter, modelState, modelLocation, this.mainObjPath, this.sheathObjPath, perspectives);
+        WeaponModelOverrides customOverrides = new WeaponModelOverrides(context, baker, spriteGetter, modelState, modelLocation, this.mainObjPath, this.sheathObjPath, inSheathObjPath, perspectives);
         return new SwordBakedModel(baseModel, customOverrides, perspectives);
     }
 

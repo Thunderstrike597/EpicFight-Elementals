@@ -75,6 +75,7 @@ public class ElementalTachiRender extends RenderItemBase {
         );
 
         if (resolvedModel == null) {
+            poseStack.popPose();
             return;
         }
         Minecraft.getInstance().getItemRenderer().render(

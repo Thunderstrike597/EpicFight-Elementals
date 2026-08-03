@@ -1,0 +1,33 @@
+{
+  "type": "efe:item_infusion",
+  "ticks": 200,
+  "input": "minecraft:air",
+  "ingredients": {
+    "0": {
+      "item": "efe:elemental_heart"
+    },
+    "1": {
+      "item": "irons_spellbooks:magic_cloth"
+    },
+    "2": {
+      "item": "efe:elemental_heart"
+    },
+    "3": {
+      "item": "irons_spellbooks:magic_cloth"
+    },
+    "4": {
+      "item": "efe:elemental_heart"
+    },
+    "5": {
+      "item": "irons_spellbooks:magic_cloth"
+    },
+    "6": {
+      "item": "efe:elemental_heart"
+    },
+    "7": {
+      "item": "irons_spellbooks:magic_cloth"
+    }
+  },
+  "output": "efe:elemental_charge",
+  "count": 3
+}

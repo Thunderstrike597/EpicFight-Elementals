@@ -2,15 +2,15 @@
   "loader": "efe:sheathable_weapon",
   "main_model": "efe:models/item/obj/fire_katana.obj",
   "sheath_model": "efe:models/item/obj/fire_katana_sheath.obj",
-  "inSheath_model": "efe:models/item/obj/fire_katana_sheath.obj",
+  "inSheath_model": "efe:models/item/obj/fire_katana_in_sheath.obj",
 
   "gui_texture": "epicfight:item/iron_tachi",
   "flip_v": true,
   "display": {
     "thirdperson_righthand": {
-      "translation": [11.45, -8, 8],
+      "translation": [11.45, -8, 10],
       "rotation": [91.5, 0, 0],
-      "scale": [1.45, 1, 0.92]
+      "scale": [1.45, 1.08, 0.88]
     },
     "firstperson_righthand": {
       "translation": [13, -6, 0],

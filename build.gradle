@@ -205,6 +205,10 @@ dependencies {
     implementation fg.deobf("curse.maven:configured-457570:5180900")
     implementation("net.kenji:invincible_extended_weapon_cap_lib:1.0.0")
 
+    implementation fg.deobf("curse.maven:ydms-weapon-master-608235:5022313")
+
+    implementation("net.kenji:ydm_x_epic_fight:1.2.1")
+
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
     runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
