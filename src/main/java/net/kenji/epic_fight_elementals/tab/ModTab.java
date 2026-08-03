@@ -32,6 +32,7 @@ public class ModTab {
                 output.accept(ModItems.ELEMENTAL_HEART.get());
                 output.accept(ModItems.ELEMENTAL_KNIFE.get());
                 output.accept(ModItems.ELEMENTAL_ARROW.get());
+                output.accept(ModItems.ELEMENTAL_CHARGE.get());
            })
             .build());
 

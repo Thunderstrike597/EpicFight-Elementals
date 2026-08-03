@@ -1,0 +1,31 @@
+{
+  "type": "efe:rune_fusion",
+  "ticks": 200,
+  "ingredients": {
+    "0": {
+      "item": "minecraft:ghast_tear"
+    },
+    "1": {
+      "item": "efe:elemental_arrow"
+    },
+    "2": {
+      "item": "minecraft:blaze_rod"
+    },
+    "3": {
+      "item": "irons_spellbooks:cinder_essence "
+    },
+    "4": {
+      "item": "minecraft:blaze_powder"
+    },
+    "5": {
+      "item": "irons_spellbooks:cinder_essence"
+    },
+    "6": {
+      "item": "minecraft:blaze_rod"
+    },
+    "7": {
+      "item": "efe:elemental_arrow"
+    }
+  },
+  "output": "fire_ball"
+}

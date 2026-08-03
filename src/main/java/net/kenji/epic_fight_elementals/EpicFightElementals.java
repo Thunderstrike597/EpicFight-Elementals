@@ -5,6 +5,7 @@ import net.kenji.epic_fight_elementals.api.ElementType;
 import net.kenji.epic_fight_elementals.api.enums.ElementTypes;
 import net.kenji.epic_fight_elementals.client.render.block.SwordPedistoolRenderer;
 import net.kenji.epic_fight_elementals.client.screen.ElementFusionScreen;
+import net.kenji.epic_fight_elementals.gameasset.EFEAnimations;
 import net.kenji.epic_fight_elementals.gameasset.EFEWeaponCapabilityPresets;
 import net.kenji.epic_fight_elementals.gameasset.EpicFightElementalsSkills;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
@@ -59,7 +60,7 @@ public class EpicFightElementals {
 
         modEventBus.addListener(EpicFightElementalsSkills::buildSkillEvent);
         modEventBus.addListener(EpicFightElementals::RegisterWeaponType);
-
+        modEventBus.addListener(EFEAnimations::registerAnimations);
         ElementType.ENUM_MANAGER.registerEnumCls(MODID, ElementTypes.class);
 
 

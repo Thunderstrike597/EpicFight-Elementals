@@ -1,0 +1,31 @@
+{
+  "type": "efe:rune_fusion",
+  "ticks": 200,
+  "ingredients": {
+    "0": {
+      "item": "irons_spellbooks:icy_fang"
+    },
+    "1": {
+      "item": "efe:elemental_knife"
+    },
+    "2": {
+      "item": "irons_spellbooks:ice_venom_vial"
+    },
+    "3": {
+      "item": "irons_spellbooks:icy_fang"
+    },
+    "4": {
+      "item": "efe:elemental_knife"
+    },
+    "5": {
+      "item": "irons_spellbooks:icy_fang"
+    },
+    "6": {
+      "item": "irons_spellbooks:frozen_bone"
+    },
+    "7": {
+      "item": "efe:elemental_knife"
+    }
+  },
+  "output": "frost_slash"
+}

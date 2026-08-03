@@ -1,0 +1,31 @@
+{
+  "type": "efe:rune_fusion",
+  "ticks": 200,
+  "ingredients": {
+    "0": {
+      "item": "minecraft:diamond"
+    },
+    "1": {
+      "item": "efe:elemental_arrow"
+    },
+    "2": {
+      "item": "irons_spellbooks:ice_venom_vial"
+    },
+    "3": {
+      "item": "irons_spellbooks:icy_fang"
+    },
+    "4": {
+      "item": "efe:elemental_arrow"
+    },
+    "5": {
+      "item": "irons_spellbooks:icy_fang"
+    },
+    "6": {
+      "item": "irons_spellbooks:ice_venom_vial"
+    },
+    "7": {
+      "item": "efe:elemental_arrow"
+    }
+  },
+  "output": "frost_bolt"
+}

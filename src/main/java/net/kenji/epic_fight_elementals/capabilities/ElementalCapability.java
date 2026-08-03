@@ -10,6 +10,7 @@ import net.kenji.epic_fight_elementals.api.enums.SpellSetResult;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.AbstractElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.MeleeElementalSpell;
 import net.kenji.epic_fight_elementals.gameasset.spells.custom.RangedElementalSpell;
+import net.kenji.epic_fight_elementals.gameasset.spells.custom.SkillElementalSpell;
 import net.kenji.epic_fight_elementals.item.custom.BlankRune;
 import net.kenji.epic_fight_elementals.network.ClientSyncElementalPacket;
 import net.kenji.epic_fight_elementals.network.EFEPacketHandler;
@@ -123,6 +124,7 @@ public class ElementalCapability implements IElementalCapability {
         Optional<ElementType> elementType = getElementalHolder().getElementType();
         Optional<MeleeElementalSpell> strikeSpellHolder = getElementalHolder().getCurrentStrikeSpell();
         Optional<RangedElementalSpell> rangedSpellHolder = getElementalHolder().getCurrentRangedSpell();
+        Optional<SkillElementalSpell> skillSpellHolder = getElementalHolder().getCurrentSkillSpell();
 
         if (elementType.isPresent())
             tooltip.add(index++, elementType.get().getFormattedDisplayName()); // e.g. colored "Fire" / "Frost"
@@ -132,6 +134,9 @@ public class ElementalCapability implements IElementalCapability {
         }
         if (rangedSpellHolder.isPresent()) {
             tooltip.add(index++, rangedSpellHolder.get().getFormattedTooltipInfo());
+        }
+        if (skillSpellHolder.isPresent()) {
+            tooltip.add(index++, skillSpellHolder.get().getFormattedTooltipInfo());
         }
         tooltip.add(index, Component.literal("")); // blank spacer before the rest, apotheosis-style
 
@@ -184,19 +189,27 @@ public class ElementalCapability implements IElementalCapability {
             if (spellHolder.elementType != null) {
                 tag.putString("ElementType-Index-" + i, spellHolder.elementType.toString());
             }
-            if (holder.getCurrentStrikeSpell().isPresent()) {
-                ResourceLocation key = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getCurrentStrikeSpell().get());
+            if (holder.getStrikeSpellByIndex(i).isPresent()) {
+                ResourceLocation key = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getStrikeSpellByIndex(i).get());
 
                 if (key != null) {
                     tag.putString("ImbuedElemental-Index-" + i, key.toString());
                 }
 
             }
-            if (holder.getCurrentRangedSpell().isPresent()) {
-                ResourceLocation keyRanged = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getCurrentRangedSpell().get());
+            if (holder.getRangedSpellByIndex(i).isPresent()) {
+                ResourceLocation keyRanged = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getRangedSpellByIndex(i).get());
 
                 if (keyRanged != null) {
                     tag.putString("ImbuedElementalRanged-Index-" + i, keyRanged.toString());
+                }
+            }
+
+            if (holder.getSkillSpellByIndex(i).isPresent()) {
+                ResourceLocation keySkill = ElementalSpellRegistry.REGISTRY.get().getKey(holder.getSkillSpellByIndex(i).get());
+
+                if (keySkill != null) {
+                    tag.putString("ImbuedElementalSkill-Index-" + i, keySkill.toString());
                 }
             }
         }
@@ -215,6 +228,7 @@ public class ElementalCapability implements IElementalCapability {
                 ElementType type = ElementTypes.NONE;
                 MeleeElementalSpell spell1 = null;
                 RangedElementalSpell spell2 = null;
+                SkillElementalSpell spell3 = null;
                 if (tag.contains("ElementType-Index-" + i)) {
                     String element = tag.getString("ElementType-Index-" + i);
                     if (!element.isEmpty()) {
@@ -246,7 +260,15 @@ public class ElementalCapability implements IElementalCapability {
                     if (abstractRangedElementalSpell instanceof RangedElementalSpell rangedElementalSpell)
                         spell2 = rangedElementalSpell;
                 }
-                ElementalSpellHolder.Holder finalHolder = new ElementalSpellHolder.Holder(type, spell1, spell2);
+                if (tag.contains("ImbuedElementalSkill-Index-" + i)) {
+                    ResourceLocation keyRanged = ResourceLocation.tryParse(tag.getString("ImbuedElementalSkill-Index-" + i));
+                    AbstractElementalSpell abstractSkillElementalSpell = keyRanged != null
+                            ? ElementalSpellRegistry.REGISTRY.get().getValue(keyRanged)
+                            : null;
+                    if (abstractSkillElementalSpell instanceof SkillElementalSpell skillElementalSpell)
+                        spell3 = skillElementalSpell;
+                }
+                ElementalSpellHolder.Holder finalHolder = new ElementalSpellHolder.Holder(type, spell1, spell2, spell3);
                 holderMap.put(i,finalHolder);
             }
             holder.spellHolders = holderMap;

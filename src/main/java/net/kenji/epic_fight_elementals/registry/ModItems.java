@@ -24,6 +24,7 @@ public class ModItems {
     public static final RegistryObject<Item> ELEMENTAL_HEART = ITEMS.register("elemental_heart", () -> new NameableItem("Heart Of Elements", new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> ELEMENTAL_ARROW = ITEMS.register("elemental_arrow", () -> new NameableItem("Elemental Arrow", new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> ELEMENTAL_KNIFE = ITEMS.register("elemental_knife", () -> new NameableItem("Elemental Sword", new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> ELEMENTAL_CHARGE = ITEMS.register("elemental_charge", () -> new NameableItem("Elemental Charge", new Item.Properties().stacksTo(16)));
 
 
     public static void register(IEventBus eventBus){
